@@ -27,21 +27,21 @@ st.markdown(
 
     html, body, [class*="css"] {
         font-family: 'Manrope', sans-serif !important;
-        font-size: 15.5px !important;
+        font-size: 16.5px !important;
         color: #090d16;
     }
 
     .stApp {
         background:
-            radial-gradient(circle at 6% 6%, rgba(29, 78, 216, 0.16), transparent 34%),
-            radial-gradient(circle at 94% 10%, rgba(2, 132, 199, 0.14), transparent 36%),
-            linear-gradient(180deg, #e8eef6 0%, #dbe4f0 100%) !important;
+            radial-gradient(circle at 6% 6%, rgba(37, 99, 235, 0.22), transparent 36%),
+            radial-gradient(circle at 94% 10%, rgba(6, 182, 212, 0.20), transparent 38%),
+            linear-gradient(180deg, #e2ebf6 0%, #cfdcf0 100%) !important;
     }
 
     .block-container {
-        padding-top: 0.75rem !important;
-        padding-bottom: 1.2rem !important;
-        max-width: 1320px !important;
+        padding-top: 0.7rem !important;
+        padding-bottom: 1.4rem !important;
+        max-width: 1340px !important;
     }
 
     .corner-share-mark {
@@ -49,55 +49,54 @@ st.markdown(
         top: 8px;
         right: 10px;
         z-index: 9999;
-        width: 22px;
-        height: 22px;
+        width: 24px;
+        height: 24px;
         border-radius: 999px;
-        background: #ffffff;
-        border: 1.5px solid #1e3a8a;
-        color: #0f172a;
-        font-size: 11px;
+        background: #0f296a;
+        border: 1.5px solid #93c5fd;
+        color: #ffffff;
+        font-size: 12px;
         font-weight: 800;
         display: flex;
         align-items: center;
         justify-content: center;
         text-decoration: none;
-        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.14);
-        opacity: 0.8;
-    }
-    .corner-share-mark:hover {
-        opacity: 1;
+        box-shadow: 0 3px 8px rgba(15, 23, 42, 0.25);
     }
 
     .top-navbar {
         background: #ffffff;
-        border: 1.5px solid #94a3b8;
-        border-bottom: 3px solid #0f172a;
-        padding: 9px 16px;
-        border-radius: 12px;
+        border: 1.5px solid #475569;
+        border-bottom: 3px solid #1d4ed8;
+        padding: 10px 18px;
+        border-radius: 13px;
         display: flex;
         justify-content: space-between;
         align-items: center;
         margin-bottom: 12px;
-        font-size: 13.5px !important;
+        font-size: 14.5px !important;
         font-weight: 700;
-        color: #090d16;
-        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+        color: #090d16 !important;
+        box-shadow: 0 5px 14px rgba(15, 23, 42, 0.08);
         flex-wrap: wrap;
         gap: 8px;
     }
+    .top-navbar, .top-navbar div, .top-navbar b, .top-navbar span {
+        color: #090d16 !important;
+    }
     .top-navbar a {
-        color: #0f172a;
+        color: #1d4ed8 !important;
         text-decoration: underline;
         font-weight: 800;
     }
     .phone-item {
-        background: #e0ecff;
+        background: #dbeafe;
         padding: 4px 10px;
         border-radius: 8px;
-        border: 1px solid #60a5fa;
-        font-size: 12.5px !important;
+        border: 1px solid #3b82f6;
+        font-size: 13.5px !important;
         font-weight: 800;
-        color: #090d16;
+        color: #090d16 !important;
         display: inline-block;
         margin: 1px;
     }
@@ -105,128 +104,154 @@ st.markdown(
     .header-banner {
         position: relative;
         overflow: hidden;
-        background: linear-gradient(125deg, #071124 0%, #0f296a 50%, #1d4ed8 100%);
-        color: #ffffff;
-        padding: 18px 24px;
-        border-radius: 16px;
+        background: linear-gradient(125deg, #050d1e 0%, #0f296a 48%, #1d4ed8 100%);
+        padding: 20px 26px;
+        border-radius: 18px;
         margin-bottom: 12px;
-        box-shadow: 0 10px 24px rgba(15, 23, 42, 0.2);
-        border: 1.5px solid #93c5fd;
+        box-shadow: 0 12px 28px rgba(15, 23, 42, 0.25);
+        border: 2px solid #60a5fa;
         display: flex;
         justify-content: space-between;
         align-items: center;
         flex-wrap: wrap;
-        gap: 12px;
+        gap: 14px;
+    }
+    .header-banner, .header-banner div, .header-banner h1, .header-banner p, .header-banner span {
+        color: #ffffff !important;
     }
     .header-badge {
         display: inline-block;
-        background: rgba(255, 255, 255, 0.16);
-        border: 1px solid #bfdbfe;
-        color: #ffffff;
-        padding: 3px 10px;
+        background: rgba(59, 130, 246, 0.35);
+        border: 1.5px solid #93c5fd;
+        color: #ffffff !important;
+        padding: 4px 12px;
         border-radius: 999px;
-        font-size: 11.5px !important;
+        font-size: 12.5px !important;
         font-weight: 800;
-        letter-spacing: 0.4px;
+        letter-spacing: 0.5px;
         margin-bottom: 6px;
     }
     .header-title {
-        font-size: 28px !important;
+        font-size: 32px !important;
         font-weight: 800 !important;
         color: #ffffff !important;
         margin: 0 !important;
         line-height: 1.1;
+        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
     }
     .header-subtitle {
-        font-size: 14.5px !important;
-        color: #f1f5f9 !important;
-        margin-top: 4px !important;
-        margin-bottom: 0 !important;
-        font-weight: 600;
+        font-size: 16px !important;
+        color: #f8fafc !important;
+        margin: 0 !important;
+        font-weight: 700;
     }
+
+    .scale-strip {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        margin-bottom: 14px;
+    }
+    .scale-pill {
+        background: #ffffff;
+        border-radius: 12px;
+        padding: 9px 14px;
+        border: 1.5px solid #64748b;
+        font-size: 14px !important;
+        font-weight: 800;
+        color: #090d16 !important;
+        box-shadow: 0 4px 10px rgba(15, 23, 42, 0.05);
+    }
+    .scale-pill.s-green { border-left: 6px solid #15803d; background: #f0fdf4; }
+    .scale-pill.s-amber { border-left: 6px solid #b45309; background: #fffbeb; }
+    .scale-pill.s-red   { border-left: 6px solid #b91c1c; background: #fef2f2; }
 
     h2, h3, h4, label, p, span, div {
         color: #090d16;
     }
     h2 {
-        font-size: 20px !important;
+        font-size: 22px !important;
         font-weight: 800 !important;
         margin-top: 4px !important;
-        margin-bottom: 8px !important;
+        margin-bottom: 10px !important;
         color: #090d16 !important;
     }
     h3 {
-        font-size: 17.5px !important;
+        font-size: 19px !important;
         font-weight: 800 !important;
         color: #090d16 !important;
     }
 
     div[data-testid="stTabs"] [data-baseweb="tab-list"] {
         gap: 8px;
-        margin-bottom: 8px;
+        margin-bottom: 10px;
     }
     div[data-testid="stTabs"] button {
         background: #ffffff !important;
-        border: 1.5px solid #64748b !important;
-        border-radius: 11px !important;
-        padding: 8px 16px !important;
-        font-size: 14.5px !important;
+        border: 1.5px solid #475569 !important;
+        border-radius: 12px !important;
+        padding: 9px 18px !important;
+        font-size: 15.5px !important;
         font-weight: 800 !important;
         color: #090d16 !important;
     }
     div[data-testid="stTabs"] button[aria-selected="true"] {
-        background: #0f296a !important;
+        background: linear-gradient(120deg, #0f296a 0%, #1d4ed8 100%) !important;
         color: #ffffff !important;
-        border-color: #0f296a !important;
+        border-color: #1d4ed8 !important;
+        box-shadow: 0 6px 16px rgba(29, 78, 216, 0.28) !important;
     }
     div[data-testid="stTabs"] button[aria-selected="true"] * {
         color: #ffffff !important;
     }
 
-    div.stButton > button {
+    div.stButton > button,
+    div[data-testid="stFormSubmitButton"] > button {
         background: linear-gradient(120deg, #0f296a 0%, #1d4ed8 100%) !important;
         color: #ffffff !important;
-        font-size: 15px !important;
+        font-size: 16px !important;
         font-weight: 800 !important;
-        padding: 10px 20px !important;
-        border: 1px solid #090d16 !important;
-        border-radius: 11px !important;
+        padding: 11px 22px !important;
+        border: 1.5px solid #090d16 !important;
+        border-radius: 12px !important;
         width: 100%;
-        box-shadow: 0 6px 14px rgba(15, 41, 106, 0.22);
+        box-shadow: 0 6px 16px rgba(15, 41, 106, 0.25);
     }
-    div.stButton > button * {
+    div.stButton > button *,
+    div[data-testid="stFormSubmitButton"] > button * {
         color: #ffffff !important;
     }
-    div.stButton > button:hover {
+    div.stButton > button:hover,
+    div[data-testid="stFormSubmitButton"] > button:hover {
         filter: brightness(1.08);
     }
 
     .score-hero {
         background: #ffffff;
-        border: 2px solid #1e3a8a;
-        border-left: 8px solid #0f296a;
-        border-radius: 14px;
-        padding: 14px 20px;
+        border: 2px solid #1d4ed8;
+        border-left: 9px solid #0f296a;
+        border-radius: 15px;
+        padding: 16px 22px;
         margin-bottom: 12px;
-        box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+        box-shadow: 0 8px 18px rgba(15, 23, 42, 0.09);
     }
     .score-label {
-        font-size: 12.5px !important;
+        font-size: 13.5px !important;
         font-weight: 800;
-        color: #0f296a;
+        color: #0f296a !important;
         text-transform: uppercase;
-        letter-spacing: 0.6px;
+        letter-spacing: 0.7px;
     }
     .score-number {
-        font-size: 36px !important;
+        font-size: 40px !important;
         font-weight: 800 !important;
         color: #090d16 !important;
         line-height: 1.05;
-        margin-top: 2px;
+        margin-top: 3px;
     }
     .score-bar-wrap {
         width: 100%;
-        height: 10px;
+        height: 11px;
         background: #cbd5e1;
         border-radius: 999px;
         overflow: hidden;
@@ -242,61 +267,61 @@ st.markdown(
         background: #fee2e2;
         border: 2px solid #b91c1c;
         color: #450a0a !important;
-        padding: 12px 16px;
+        padding: 13px 18px;
         border-radius: 12px;
         font-weight: 800;
-        font-size: 15.5px !important;
+        font-size: 16.5px !important;
         margin-bottom: 12px;
     }
     .verdict-effect {
         background: #fef3c7;
         border: 2px solid #b45309;
         color: #451a03 !important;
-        padding: 12px 16px;
+        padding: 13px 18px;
         border-radius: 12px;
         font-weight: 800;
-        font-size: 15.5px !important;
+        font-size: 16.5px !important;
         margin-bottom: 12px;
     }
     .verdict-real {
         background: #dcfce7;
         border: 2px solid #15803d;
         color: #052e16 !important;
-        padding: 12px 16px;
+        padding: 13px 18px;
         border-radius: 12px;
         font-weight: 800;
-        font-size: 15.5px !important;
+        font-size: 16.5px !important;
         margin-bottom: 12px;
     }
     .verdict-error {
         background: #fee2e2;
         border: 2px solid #b91c1c;
         color: #450a0a !important;
-        padding: 12px 16px;
+        padding: 13px 18px;
         border-radius: 12px;
         font-weight: 800;
-        font-size: 15.5px !important;
+        font-size: 16.5px !important;
         margin-bottom: 12px;
     }
 
     .report-card {
         background: #ffffff;
-        padding: 16px 20px;
-        border-radius: 14px;
-        border: 1.5px solid #64748b;
-        box-shadow: 0 6px 16px rgba(15, 23, 42, 0.07);
+        padding: 18px 22px;
+        border-radius: 15px;
+        border: 1.5px solid #475569;
+        box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08);
         margin-bottom: 14px;
     }
     .report-card h4 {
-        font-size: 16.5px !important;
+        font-size: 18px !important;
         font-weight: 800 !important;
         margin-top: 0 !important;
-        margin-bottom: 6px !important;
+        margin-bottom: 8px !important;
         color: #090d16 !important;
     }
     .report-card p {
-        font-size: 15.5px !important;
-        line-height: 1.55 !important;
+        font-size: 16.5px !important;
+        line-height: 1.65 !important;
         font-weight: 600;
         color: #090d16 !important;
         margin-bottom: 0 !important;
@@ -306,13 +331,13 @@ st.markdown(
     [data-testid="stFileUploader"] section {
         border: 2px dashed #1d4ed8 !important;
         background: #ffffff !important;
-        border-radius: 13px !important;
-        padding: 10px 14px !important;
+        border-radius: 14px !important;
+        padding: 12px 16px !important;
     }
     [data-testid="stFileUploader"] label,
     [data-testid="stFileUploader"] span,
     [data-testid="stFileUploader"] small {
-        font-size: 14px !important;
+        font-size: 15px !important;
         font-weight: 700 !important;
         color: #090d16 !important;
     }
@@ -322,7 +347,7 @@ st.markdown(
         width: auto !important;
         object-fit: contain !important;
         border-radius: 10px !important;
-        border: 1.5px solid #64748b !important;
+        border: 1.5px solid #475569 !important;
     }
     [data-testid="stVideo"] video {
         max-height: 85px !important;
@@ -330,7 +355,7 @@ st.markdown(
         width: auto !important;
         object-fit: contain !important;
         border-radius: 8px !important;
-        border: 1.5px solid #64748b !important;
+        border: 1.5px solid #475569 !important;
     }
 </style>
 <a class="corner-share-mark" href="#top" title="Бөлісу / Басына өту">↗</a>
@@ -409,6 +434,24 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
+st.markdown(
+    """
+<div class="header-banner">
+    <div>
+        <div class="header-badge">⚖️ ЦИФРЛЫҚ КРИМИНАЛИСТИКА ЖӘНЕ ЖАЛҒАН КОНТЕНТТЕН ҚОРҒАУ</div>
+        <h1 class="header-title">🛡️ CyberQalqan</h1>
+    </div>
+    <p class="header-subtitle">Фото, видео және аудио материалдарды нақты сараптау порталы</p>
+</div>
+<div class="scale-strip">
+    <div class="scale-pill s-green">✅ 0% – 5%: Табиғи / ЖИ араласуы жоқ</div>
+    <div class="scale-pill s-amber">⚡ 6% – 50%: Ішінара ЖИ өңдеу немесе монтаж</div>
+    <div class="scale-pill s-red">⚠️ 51% – 100%: Басым немесе толық ЖИ / Deepfake</div>
+</div>
+""",
+    unsafe_allow_html=True,
+)
+
 GEMINI_KEY = st.secrets.get("GEMINI_KEY", "")
 if GEMINI_KEY:
   genai.configure(api_key=GEMINI_KEY)
@@ -423,12 +466,11 @@ FORENSIC_RULES = """
 Сіз заңдық дәлелділік деңгейінде жұмыс істейтін қатаң әрі жан-жақты цифрлық криминалист-сарапшысыз.
 Жаттанды сөздермен немесе құрғақ штамптармен жауап бермеңіз!
 
-ТАЛДАУ СТИЛІ ЖӘНЕ МАЗМҰНЫ:
-- Материалды жалпылама және әрбір бөлшегі бойынша жан-жақты талдаңыз: кадрда/суретте/видеода/аудиода не бейнеленгені, қандай элементтер қалай көрінетіні, жарық/көлеңке/текстура/мәтін/қимыл немесе дыбыс ерекшеліктері қандай екені толық сипатталсын.
-- Егер ЖИ өңдеу немесе өзгеріс пайызы 0%-дан жоғары болса (мысалы, 15%, 30%, 50% және т.б.), сол пайыздың ДӘЛ ҚАЙ ЖЕРІНДЕ / ҚАЙ ЭЛЕМЕНТТЕРІНДЕ екенін міндетті түрде нақты атап көрсетіңіз (мысалы: шаш, бет терісі/көз/ерін, киім/жака, қол/саусақ, фон, жарық пен көлеңке, мәтін/тақта, нақты уақыт/кадр нөмірі немесе аудиодағы нақты сөз/үзінді) және әр элементке шамамен қанша үлес келетінін түсіндіріңіз.
-- Қойылған пайыз бен талдау өзара үйлесімді болуы тиіс: пайыз неге осындай шыққанын материалдағы нақты байқалған элементтермен негіздеңіз.
-- Заңдылыққа немесе құқықтық мәселеге қатысты пікірді тек нақты заңсыздық, құқықбұзушылық, жалғандық/алаяқтық/жеке өмірге қол сұғу белгісі немесе пайдаланушының заңға қатысты сұрағы болғанда ғана айтыңыз; қате немесе расталмаған бап нөмірін ойдан шығармаңыз.
-- Шаш үлгісі, киім/жака, бет, фон, жарық, көлеңке, мәтін/тақта, видео кадры немесе аудио ЖИ арқылы жасалса немесе өзгертілсе, оны міндетті түрде ЖИ араласуы ретінде бағалап, нақты өзгеріс пайызын қойыңыз.
+ТАЛДАУ ЕРЕЖЕЛЕРІ (ӨТЕ МАҢЫЗДЫ):
+1. Шаш үлгісі, шаштың шекарасы/маңдай сызығы, киім/жака, бет терісі/ретушь, қол/саусақ, фон, жарық пен көлеңке, мәтін немесе видео/аудио бөлігі ЖИ арқылы жасалса немесе өзгертілсе, оны «төмен сапалы сурет» деп ақталмай немесе тартынбай, БІРДЕН нақты ЖИ/өңдеу белгісі ретінде тікелей айтып, нақты пайызын қойыңыз!
+2. Пайыз көрсетілгенде (мысалы, 15%, 30%, 40% және т.б.), сол пайыздың ДӘЛ ҚАЙ ЖЕРІНДЕ / ҚАЙ ЭЛЕМЕНТТЕРІНДЕ орналасқанын міндетті түрде нақты атап көрсетіңіз (мысалы: шаш үлгісі мен шекарасы, бет, киім/жака, фон, жарық/көлеңке, нақты кадр немесе аудио үзіндісі) және әр элемент бойынша не байқалғанын нақты сипаттаңыз.
+3. Материалды жалпылама және әрбір бөлшегі бойынша толық талдаңыз: кадрда/суретте/видеода/аудиода не бейнеленгені, қандай элементтер қалай көрінетіні және қойылған пайыздың неліктен дәл сол мәнге сәйкес келетіні анық жазылсын.
+4. Заңдылыққа немесе құқықтық мәселеге қатысты пікірді тек нақты заңсыздық, құқықбұзушылық, жалғандық/алаяқтық/жеке өмірге қол сұғу белгісі немесе пайдаланушының заңға қатысты сұрағы болғанда ғана айтыңыз; қате немесе расталмаған бап нөмірін ойдан шығармаңыз.
 
 ПАЙЫЗ ШКАЛАСЫ:
 - 0% - 5%: ЖИ/монтаж/клондау белгісі жоқ таза түсірілім/жазба.
@@ -438,21 +480,21 @@ FORENSIC_RULES = """
 ЖАУАП ФОРМАТЫН ДӘЛ САҚТАҢЫЗ:
 SCORE: [0 мен 100 арасындағы сан]
 VERDICT: [Қысқа әрі нақты қорытынды]
-REASON: [Пайыз көрсеткішіне сай толық әрі жан-жақты талдау: материалдағы барлық бөлшектің сипаттамасы, ЖИ өзгерісінің дәл қай жерлерде орналасқаны, және тек заңсыздық/құқықтық мәселе болса ғана заңдылыққа қатысты нақты пікір]
+REASON: [Пайыз көрсеткішіне сай толық әрі жан-жақты талдау: әр бөлшектің сипаттамасы, ЖИ өзгерісінің дәл қай жерлерде екені, және тек заңсыздық/құқықтық мәселе болса ғана заңдылыққа қатысты нақты пікір]
 """
 
 
 def run_with_progress(task_fn):
   status_box = st.empty()
   prog_bar = st.progress(0)
-  status_box.markdown("### Тексерілуде — 20%")
-  prog_bar.progress(20)
-  status_box.markdown("### Тексерілуде — 55%")
-  prog_bar.progress(55)
+  status_box.markdown("### Тексерілуде — 25%")
+  prog_bar.progress(25)
+  status_box.markdown("### Тексерілуде — 65%")
+  prog_bar.progress(65)
   result = task_fn()
   status_box.markdown("### Тексерілуде — 100%")
   prog_bar.progress(100)
-  time.sleep(0.1)
+  time.sleep(0.08)
   status_box.empty()
   prog_bar.empty()
   return result
@@ -594,10 +636,11 @@ def analyze_visual_media(pil_imgs, media_type="фото"):
   prompt = (
       f"{FORENSIC_RULES}\n"
       f"Материал түрі: {media_type}. Материалды жалпылама және әрбір"
-      " көрсеткіш/бөлшек (бейнеленген нысандар/адамдар, бет пен шаш, киім"
-      " мен жака, қол/қимыл, жарық пен көлеңке, мәтін/тақта, фон және"
-      " кадрлар) бойынша толық талдап, ЖИ немесе монтаж бар болса, оның"
-      " дәл қай жерінде екенін әр элемент бойынша нақты көрсетіңіз."
+      " көрсеткіш/бөлшек (бейнеленген нысандар/адамдар, шаш үлгісі мен"
+      " шекарасы, бет, киім мен жака, қол/қимыл, жарық пен көлеңке,"
+      " мәтін/тақта, фон және кадрлар) бойынша тікелей әрі нақты талдап,"
+      " ЖИ немесе өңдеу бар болса, қай бөлікте екенін бірден анық"
+      " көрсетіңіз."
   )
   res_text, err = run_gemini(prompt, pil_imgs=pil_imgs)
   if err:
@@ -649,23 +692,33 @@ def render_followup_qa(
 ):
   st.markdown("### 🔁 Осы сараптама бойынша сұрақ қою")
   history_key = f"followup_qa_{section_key}"
-  input_key = f"followup_input_{section_key}"
-  clear_flag_key = f"clear_followup_input_{section_key}"
+  form_counter_key = f"followup_form_cnt_{section_key}"
 
   if history_key not in st.session_state:
     st.session_state[history_key] = []
-  if st.session_state.pop(clear_flag_key, False):
-    st.session_state[input_key] = ""
+  if form_counter_key not in st.session_state:
+    st.session_state[form_counter_key] = 0
 
   for item in st.session_state[history_key]:
     with st.chat_message(item["role"]):
       st.markdown(item["content"])
 
-  q_text = st.text_input(
-      "Сұрағыңызды жазыңыз:",
-      key=input_key,
+  current_form_key = (
+      f"followup_form_{section_key}_{st.session_state[form_counter_key]}"
   )
-  if st.button("Сұрақты жіберу", key=f"followup_btn_{section_key}"):
+  current_input_key = (
+      f"followup_input_{section_key}_{st.session_state[form_counter_key]}"
+  )
+
+  with st.form(key=current_form_key, clear_on_submit=True):
+    q_text = st.text_input(
+        "Сұрағыңызды жазыңыз:",
+        key=current_input_key,
+        placeholder="Мысалы: шаштың қай жері ЖИ арқылы өзгертілген?",
+    )
+    submitted = st.form_submit_button("Сұрақты жіберу")
+
+  if submitted:
     if q_text.strip():
       clean_q = q_text.strip()
       st.session_state[history_key].append({"role": "user", "content": clean_q})
@@ -713,7 +766,7 @@ def render_followup_qa(
       st.session_state[history_key].append(
           {"role": "assistant", "content": reply}
       )
-      st.session_state[clear_flag_key] = True
+      st.session_state[form_counter_key] += 1
       st.rerun()
     else:
       st.warning("Алдымен сұрағыңызды жазыңыз.")
@@ -794,19 +847,6 @@ def render_forensic_result(
   )
 
 
-st.markdown(
-    """
-<div class="header-banner">
-    <div>
-        <div class="header-badge">⚖️ ЦИФРЛЫҚ КРИМИНАЛИСТИКА ЖӘНЕ ЖАЛҒАН КОНТЕНТТЕН ҚОРҒАУ</div>
-        <h1 class="header-title">🛡️ CyberQalqan</h1>
-    </div>
-    <p class="header-subtitle">Фото, видео және аудио материалдарды нақты сараптау порталы</p>
-</div>
-""",
-    unsafe_allow_html=True,
-)
-
 tab1, tab2, tab3, tab4 = st.tabs([
     "🖼️ Фото тексеру",
     "🎥 Видео сараптау",
@@ -829,7 +869,6 @@ with tab1:
     st.session_state.pop("photo_result", None)
     st.session_state.pop("photo_imgs", None)
     st.session_state.pop("followup_qa_photo", None)
-    st.session_state["clear_followup_input_photo"] = True
 
   if uploaded_photo:
     pil_img = Image.open(uploaded_photo)
@@ -841,7 +880,6 @@ with tab1:
       st.session_state["photo_result"] = (pct, verdict, reason)
       st.session_state["photo_imgs"] = [pil_img]
       st.session_state.pop("followup_qa_photo", None)
-      st.session_state["clear_followup_input_photo"] = True
 
   if "photo_result" in st.session_state:
     render_forensic_result(
@@ -865,7 +903,6 @@ with tab2:
     st.session_state.pop("video_result", None)
     st.session_state.pop("video_imgs", None)
     st.session_state.pop("followup_qa_video", None)
-    st.session_state["clear_followup_input_video"] = True
 
   if uploaded_video:
     st.video(uploaded_video)
@@ -886,7 +923,6 @@ with tab2:
         st.session_state["video_result"] = res
         st.session_state["video_imgs"] = frames_holder
         st.session_state.pop("followup_qa_video", None)
-        st.session_state["clear_followup_input_video"] = True
       else:
         st.error("Видеодан кадрларды оқу мүмкін болмады.")
 
@@ -913,7 +949,6 @@ with tab3:
     st.session_state.pop("audio_bytes", None)
     st.session_state.pop("audio_name", None)
     st.session_state.pop("followup_qa_audio", None)
-    st.session_state["clear_followup_input_audio"] = True
 
   if uploaded_audio:
     st.audio(uploaded_audio)
@@ -927,7 +962,6 @@ with tab3:
       st.session_state["audio_bytes"] = raw_audio
       st.session_state["audio_name"] = audio_fname
       st.session_state.pop("followup_qa_audio", None)
-      st.session_state["clear_followup_input_audio"] = True
 
   if "audio_result" in st.session_state:
     render_forensic_result(
