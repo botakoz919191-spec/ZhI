@@ -325,11 +325,11 @@ st.markdown(
         border: 1.5px solid #64748b !important;
     }
     [data-testid="stVideo"] video {
-        max-height: 165px !important;
-        max-width: 290px !important;
+        max-height: 85px !important;
+        max-width: 150px !important;
         width: auto !important;
         object-fit: contain !important;
-        border-radius: 10px !important;
+        border-radius: 8px !important;
         border: 1.5px solid #64748b !important;
     }
 </style>
@@ -348,14 +348,21 @@ components.html(
         const uploaders = parentDoc.querySelectorAll('[data-testid="stFileUploader"]');
         uploaders.forEach((uploader) => {
             uploader.querySelectorAll('button').forEach((btn) => {
-                if (btn.dataset.kzTranslated === '1') return;
-                const txt = (btn.innerText || btn.textContent || '').trim();
-                if (/^upload$/i.test(txt)) {
-                    const span = btn.querySelector('span') || btn;
-                    span.textContent = 'Жүктеу';
-                    btn.setAttribute('aria-label', 'Жүктеу');
-                    btn.dataset.kzTranslated = '1';
+                if (btn.dataset.kzDone === '1') return;
+                const spans = btn.querySelectorAll('span');
+                if (spans.length > 0) {
+                    spans.forEach((s, idx) => {
+                        if (idx === 0) {
+                            s.textContent = 'Жүктеу';
+                        } else if (/^upload$/i.test((s.textContent || '').trim())) {
+                            s.textContent = '';
+                        }
+                    });
+                } else if (/^upload$/i.test((btn.textContent || '').trim())) {
+                    btn.textContent = 'Жүктеу';
                 }
+                btn.setAttribute('aria-label', 'Жүктеу');
+                btn.dataset.kzDone = '1';
             });
 
             const walker = parentDoc.createTreeWalker(uploader, NodeFilter.SHOW_TEXT, null);
@@ -363,26 +370,21 @@ components.html(
             while ((node = walker.nextNode())) {
                 const raw = node.nodeValue;
                 if (!raw) continue;
-                let updated = raw;
-                if (/^upload$/i.test(raw.trim())) {
-                    updated = raw.replace(/upload/i, 'Жүктеу');
-                }
-                if (/200mb per file/i.test(updated)) {
-                    updated = updated.replace(/200mb per file/gi, 'Файл көлемі 200 МБ-қа дейін');
-                }
-                if (updated !== raw) {
-                    node.nodeValue = updated;
+                const insideBtn = node.parentElement && node.parentElement.closest('button');
+                if (insideBtn && insideBtn.dataset.kzDone === '1') continue;
+                if (/200mb per file/i.test(raw)) {
+                    node.nodeValue = raw.replace(/200mb per file/gi, 'Файл көлемі 200 МБ-қа дейін');
                 }
             }
         });
     };
 
     translateUploader();
-    const intervalId = setInterval(translateUploader, 250);
-    setTimeout(() => clearInterval(intervalId), 15000);
+    const intervalId = setInterval(translateUploader, 400);
+    setTimeout(() => clearInterval(intervalId), 12000);
 
     const observer = new MutationObserver(translateUploader);
-    observer.observe(parentDoc.body || document.body, { childList: true, subtree: true, characterData: true });
+    observer.observe(parentDoc.body || document.body, { childList: true, subtree: true });
 })();
 </script>
 """,
@@ -422,7 +424,8 @@ FORENSIC_RULES = """
 Жаттанды сөздермен немесе құрғақ штамптармен жауап бермеңіз!
 
 ТАЛДАУ СТИЛІ ЖӘНЕ МАЗМҰНЫ:
-- Материалды жалпылама және әрбір бөлшегі бойынша жан-жақты талдаңыз: кадрда/суретте/видеода/аудиода не бейнеленгені, қандай элементтер қалай көрінетіні, жарық/көлеңке/текстура/мәтін/қимыл немесе дыбыс ерекшеліктері қандай екені және қойылған пайыздың неліктен дәл сол мәнге сәйкес келетіні толық түсіндірілсін.
+- Материалды жалпылама және әрбір бөлшегі бойынша жан-жақты талдаңыз: кадрда/суретте/видеода/аудиода не бейнеленгені, қандай элементтер қалай көрінетіні, жарық/көлеңке/текстура/мәтін/қимыл немесе дыбыс ерекшеліктері қандай екені толық сипатталсын.
+- Егер ЖИ өңдеу немесе өзгеріс пайызы 0%-дан жоғары болса (мысалы, 15%, 30%, 50% және т.б.), сол пайыздың ДӘЛ ҚАЙ ЖЕРІНДЕ / ҚАЙ ЭЛЕМЕНТТЕРІНДЕ екенін міндетті түрде нақты атап көрсетіңіз (мысалы: шаш, бет терісі/көз/ерін, киім/жака, қол/саусақ, фон, жарық пен көлеңке, мәтін/тақта, нақты уақыт/кадр нөмірі немесе аудиодағы нақты сөз/үзінді) және әр элементке шамамен қанша үлес келетінін түсіндіріңіз.
 - Қойылған пайыз бен талдау өзара үйлесімді болуы тиіс: пайыз неге осындай шыққанын материалдағы нақты байқалған элементтермен негіздеңіз.
 - Заңдылыққа немесе құқықтық мәселеге қатысты пікірді тек нақты заңсыздық, құқықбұзушылық, жалғандық/алаяқтық/жеке өмірге қол сұғу белгісі немесе пайдаланушының заңға қатысты сұрағы болғанда ғана айтыңыз; қате немесе расталмаған бап нөмірін ойдан шығармаңыз.
 - Шаш үлгісі, киім/жака, бет, фон, жарық, көлеңке, мәтін/тақта, видео кадры немесе аудио ЖИ арқылы жасалса немесе өзгертілсе, оны міндетті түрде ЖИ араласуы ретінде бағалап, нақты өзгеріс пайызын қойыңыз.
@@ -435,21 +438,17 @@ FORENSIC_RULES = """
 ЖАУАП ФОРМАТЫН ДӘЛ САҚТАҢЫЗ:
 SCORE: [0 мен 100 арасындағы сан]
 VERDICT: [Қысқа әрі нақты қорытынды]
-REASON: [Пайыз көрсеткішіне сай толық әрі жан-жақты талдау: көрсеткіштер/элементтер бойынша нақты сипаттама, байқалған ерекшеліктер, және тек заңсыздық/құқықтық мәселе болса ғана заңдылыққа қатысты нақты пікір]
+REASON: [Пайыз көрсеткішіне сай толық әрі жан-жақты талдау: материалдағы барлық бөлшектің сипаттамасы, ЖИ өзгерісінің дәл қай жерлерде орналасқаны, және тек заңсыздық/құқықтық мәселе болса ғана заңдылыққа қатысты нақты пікір]
 """
 
 
 def run_with_progress(task_fn):
   status_box = st.empty()
   prog_bar = st.progress(0)
-  status_box.markdown("### Тексерілуде — 15%")
-  prog_bar.progress(15)
-  time.sleep(0.1)
-  status_box.markdown("### Тексерілуде — 45%")
-  prog_bar.progress(45)
-  time.sleep(0.1)
-  status_box.markdown("### Тексерілуде — 80%")
-  prog_bar.progress(80)
+  status_box.markdown("### Тексерілуде — 20%")
+  prog_bar.progress(20)
+  status_box.markdown("### Тексерілуде — 55%")
+  prog_bar.progress(55)
   result = task_fn()
   status_box.markdown("### Тексерілуде — 100%")
   prog_bar.progress(100)
@@ -459,13 +458,13 @@ def run_with_progress(task_fn):
   return result
 
 
-def compress_image(pil_img, max_size=(1600, 1600)):
+def compress_image(pil_img, max_size=(1024, 1024)):
   img_copy = pil_img.copy()
   img_copy.thumbnail(max_size, Image.Resampling.LANCZOS)
   return img_copy
 
 
-def extract_frames_from_video(video_bytes, max_frames=16):
+def extract_frames_from_video(video_bytes, max_frames=8):
   frames = []
   tmp_path = None
   try:
@@ -485,7 +484,9 @@ def extract_frames_from_video(video_bytes, max_frames=16):
       ret, frame = cap.read()
       if ret:
         rgb_frame = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
-        frames.append(Image.fromarray(rgb_frame))
+        pil_f = Image.fromarray(rgb_frame)
+        pil_f.thumbnail((640, 640), Image.Resampling.LANCZOS)
+        frames.append(pil_f)
       if len(frames) >= max_frames:
         break
     cap.release()
@@ -590,29 +591,18 @@ def run_gemini(prompt_text, pil_imgs=None, file_part=None):
 
 
 def analyze_visual_media(pil_imgs, media_type="фото"):
-  first_prompt = (
+  prompt = (
       f"{FORENSIC_RULES}\n"
       f"Материал түрі: {media_type}. Материалды жалпылама және әрбір"
       " көрсеткіш/бөлшек (бейнеленген нысандар/адамдар, бет пен шаш, киім"
-      " мен жака, жарық пен көлеңке, мәтін/тақта, фон және кадрлар)"
-      " бойынша толық талдап, байқалған ерекшеліктер мен ЖИ/монтаж"
-      " белгілерін нақты анықтаңыз."
+      " мен жака, қол/қимыл, жарық пен көлеңке, мәтін/тақта, фон және"
+      " кадрлар) бойынша толық талдап, ЖИ немесе монтаж бар болса, оның"
+      " дәл қай жерінде екенін әр элемент бойынша нақты көрсетіңіз."
   )
-  first_res, err = run_gemini(first_prompt, pil_imgs=pil_imgs)
+  res_text, err = run_gemini(prompt, pil_imgs=pil_imgs)
   if err:
     return None, "Сараптама орындалмады", err
-
-  second_prompt = (
-      f"{FORENSIC_RULES}\n"
-      f"Материал түрі: {media_type}. Алдыңғы талдауды қайта тексеріп,"
-      " қойылған пайызға сай толық әрі жан-жақты талдау жазыңыз"
-      " (жаттанды сөздерсіз, нақты байқалған көрсеткіштер бойынша).\n\n"
-      f"Алғашқы талдау:\n{first_res}"
-  )
-  final_res, err2 = run_gemini(second_prompt, pil_imgs=pil_imgs)
-  if err2:
-    return parse_score_verdict_reason(first_res)
-  return parse_score_verdict_reason(final_res)
+  return parse_score_verdict_reason(res_text)
 
 
 def analyze_audio_file(uploaded_audio):
@@ -629,7 +619,8 @@ def analyze_audio_file(uploaded_audio):
         f"{FORENSIC_RULES}\n"
         "Материал түрі: АУДИО. Дауыстың тембрін, интонациясын, тыныс алу"
         " мен үзілістерді, склейка/монтаж іздерін, фондық шуды және"
-        " синтез/клондау белгілерін толық әрі жан-жақты талдаңыз."
+        " синтез/клондау белгілерін (қай тұста екенін нақты көрсете отырып)"
+        " толық әрі жан-жақты талдаңыз."
     )
     res_text, err = run_gemini(audio_prompt, file_part=uploaded_remote)
     if err:
@@ -883,7 +874,7 @@ with tab2:
 
       def _proc_video():
         frames = extract_frames_from_video(
-            uploaded_video.getvalue(), max_frames=16
+            uploaded_video.getvalue(), max_frames=8
         )
         frames_holder.extend(frames)
         if not frames:
