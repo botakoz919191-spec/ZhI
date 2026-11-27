@@ -433,7 +433,6 @@ if GEMINI_KEY:
 
 MODELS_LIST = [
     "gemini-2.5-flash",
-    "gemini-3.8-flash",
     "gemini-2.0-flash",
 ]
 
@@ -442,10 +441,10 @@ FORENSIC_RULES = """
 Жаттанды сөздермен немесе құрғақ штамптармен жауап бермеңіз!
 
 БАСТЫ ТАЛАПТАР (ҚАТАҢ САҚТАЛЫНСЫН):
-1. Қосымша сұрақ күтпей-ақ, БІРІНШІ САРАПТАУДА-АҚ материалдың барлық бөлігін (адам/жануар/нысан бейнесі, бет/шаш/киім/жака, текстура/тері/жүн, жарық пен көлеңке, фон, кадр қимылы немесе аудио тембрі/интонациясы) мұқият қарап, ЖИ немесе өңдеу белгілерін бірден нақты анықтап, нақты пайызын қойыңыз.
+1. Қосымша сұрақ күтпей-ақ, БІРІНШІ САРАПТАУДА-АҚ материалдың барлық бөлігін (адам/жануар/нысан бейнесі, бет/шаш/киім/жака, текстура/тері/жүн, жарық пен көлеңке, фон, кадр қимылы немесе аудио тембрі/интонациясы/мазмұны) мұқият қарап, ЖИ немесе өңдеу белгілерін бірден нақты анықтап, нақты пайызын қойыңыз.
 2. ЖИ пайызын әдейі төмендетпеңіз! Материал түгелдей немесе басым бөлігі ЖИ арқылы жасалса (толық ЖИ, жасанды сахна/образ, deepfake немесе синтетикалық/клондалған аудио), пайызды МІНДЕТТІ ТҮРДЕ 80%–100% аралығында қойыңыз.
 3. Пайыздың қандай мәнге (мысалы, 85%, 90%, 35% т.б.) шыққанын және ДӘЛ ҚАЙ ЭЛЕМЕНТТЕРДЕ / ҚАЙ ЖЕРЛЕРДЕ ЖИ немесе өзгеріс бар екенін (әр бөлікке қанша пайыз үлес келетінін көрсете отырып) нақты тізіп талдаңыз.
-4. Заңдылыққа немесе құқықтық мәселеге қатысты пікірді тек нақты заңсыздық, құқықбұзушылық, жалғандық/алаяқтық/жеке өмірге қол сұғу белгісі немесе пайдаланушының заңға қатысты сұрағы болғанда ғана айтыңыз; қате немесе расталмаған бап нөмірін ойдан шығармаңыз.
+4. Заңдылыққа немесе құқықтық мәселеге қатысты пікірді тек нақты заңсыздық, құқықбұзушылық, қоқан-лоққы/бопсалау, жалғандық/алаяқтық/жеке өмірге қол сұғу белгісі немесе пайдаланушының заңға қатысты сұрағы болғанда ғана айтыңыз; қате немесе расталмаған бап нөмірін ойдан шығармаңыз.
 
 ПАЙЫЗ ШКАЛАСЫ:
 - 0% - 5%: ЖИ/монтаж/клондау белгісі жоқ таза түсірілім/жазба.
@@ -458,6 +457,20 @@ SCORE: [0 мен 100 арасындағы сан]
 VERDICT: [Қысқа әрі нақты қорытынды]
 REASON: [Барлық бөлшекті мұқият талдау, ЖИ өзгерісінің дәл қай жерлерде екені және әр бөлікке қанша пайыз келетіні, сондай-ақ тек заңсыздық/құқықтық мәселе болса ғана заңдылыққа қатысты нақты пікір]
 """
+
+
+def get_audio_mime_type(filename):
+  ext = os.path.splitext(filename or "")[1].lower()
+  mime_map = {
+      ".mp3": "audio/mp3",
+      ".wav": "audio/wav",
+      ".m4a": "audio/mp4",
+      ".mp4": "audio/mp4",
+      ".aac": "audio/aac",
+      ".ogg": "audio/ogg",
+      ".webm": "audio/webm",
+  }
+  return mime_map.get(ext, "audio/mp4")
 
 
 def run_with_progress(task_fn):
@@ -579,7 +592,7 @@ def parse_score_verdict_reason(res_text):
   return score, verdict, reason
 
 
-def run_gemini(prompt_text, pil_imgs=None, file_part=None):
+def run_gemini(prompt_text, pil_imgs=None, audio_part=None):
   if not GEMINI_KEY:
     return (
         None,
@@ -595,17 +608,18 @@ def run_gemini(prompt_text, pil_imgs=None, file_part=None):
       if pil_imgs:
         for img in pil_imgs:
           contents.append(compress_image(img))
-      if file_part is not None:
-        contents.append(file_part)
+      if audio_part is not None:
+        contents.append(audio_part)
 
       resp = model.generate_content(contents)
       if resp and resp.text:
         return resp.text, None
     except Exception as e:
-      last_err = str(e)
+      err_str = str(e).strip() or repr(e)
+      last_err = f"{m_name}: {err_str}"
       continue
 
-  return None, f"⚠️ API қатесі: {last_err}"
+  return None, f"⚠️ API қатесі: {last_err or 'Белгісіз қате'}"
 
 
 def analyze_visual_media(pil_imgs, media_type="фото"):
@@ -622,37 +636,35 @@ def analyze_visual_media(pil_imgs, media_type="фото"):
   return parse_score_verdict_reason(res_text)
 
 
-def analyze_audio_file(uploaded_audio):
-  tmp_path = None
-  uploaded_remote = None
+def analyze_audio_file(audio_bytes, audio_name):
   try:
-    suffix = os.path.splitext(uploaded_audio.name)[1] or ".wav"
-    with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as tmp:
-      tmp.write(uploaded_audio.getvalue())
-      tmp_path = tmp.name
+    if not audio_bytes:
+      return None, "Сараптама орындалмады", "Аудио файл бос."
 
-    uploaded_remote = genai.upload_file(path=tmp_path)
+    mime_type = get_audio_mime_type(audio_name)
+    audio_part = {
+        "mime_type": mime_type,
+        "data": audio_bytes,
+    }
     audio_prompt = (
         f"{FORENSIC_RULES}\n"
-        "Материал түрі: АУДИО. Дауыстың тембрін, интонациясын, тыныс алу"
-        " мен үзілістерді, склейка/монтаж іздерін, фондық шуды және"
-        " синтез/клондау белгілерін (қай тұста екенін нақты көрсете отырып,"
-        " толық синтез болса 80%-дан жоғары) толық талдаңыз."
+        f"Материал түрі: АУДИО ({audio_name}). Аудиода не айтылғанын,"
+        " дауыстың тембрін, интонациясын, тыныс алу мен үзілістерді,"
+        " склейка/монтаж іздерін, фондық шуды және синтез/клондау"
+        " белгілерін (қай тұста екенін нақты көрсете отырып, толық синтез"
+        " болса 80%-дан жоғары) толық талдаңыз."
     )
-    res_text, err = run_gemini(audio_prompt, file_part=uploaded_remote)
+    res_text, err = run_gemini(audio_prompt, audio_part=audio_part)
     if err:
       return None, "Сараптама орындалмады", err
     return parse_score_verdict_reason(res_text)
   except Exception as e:
-    return None, "Сараптама орындалмады", f"Аудио сараптау қатесі: {e}"
-  finally:
-    if tmp_path and os.path.exists(tmp_path):
-      os.unlink(tmp_path)
-    if uploaded_remote is not None:
-      try:
-        genai.delete_file(uploaded_remote.name)
-      except Exception:
-        pass
+    err_msg = str(e).strip() or repr(e)
+    return (
+        None,
+        "Сараптама орындалмады",
+        f"Аудио сараптау қатесі: {err_msg}",
+    )
 
 
 def render_followup_qa(
@@ -662,7 +674,7 @@ def render_followup_qa(
     reason,
     pil_imgs=None,
     audio_bytes=None,
-    audio_name="audio.wav",
+    audio_name="audio.m4a",
 ):
   st.markdown("### 🔁 Осы сараптама бойынша сұрақ қою")
   history_key = f"followup_qa_{section_key}"
@@ -702,39 +714,26 @@ def render_followup_qa(
       )
 
       def _answer_followup():
-        tmp_audio_path = None
-        remote_audio = None
-        try:
-          extra_file = None
-          if audio_bytes is not None and not pil_imgs:
-            ext = os.path.splitext(audio_name)[1] or ".wav"
-            with tempfile.NamedTemporaryFile(delete=False, suffix=ext) as tf:
-              tf.write(audio_bytes)
-              tmp_audio_path = tf.name
-            remote_audio = genai.upload_file(path=tmp_audio_path)
-            extra_file = remote_audio
+        extra_audio = None
+        if audio_bytes is not None and not pil_imgs:
+          extra_audio = {
+              "mime_type": get_audio_mime_type(audio_name),
+              "data": audio_bytes,
+          }
 
-          followup_prompt = (
-              f"{FORENSIC_RULES}\n"
-              "Алдыңғы сараптама деректері:\n"
-              f"- Пайыз: {pct if pct is not None else 'Белгісіз'}%\n"
-              f"- Қорытынды: {verdict}\n"
-              f"- Негіздеме: {reason}\n"
-              f"Сұрақ-жауап тарихы:\n{hist_block}\n\n"
-              f"Қазіргі сұрақ: {clean_q}"
-          )
-          ans, err = run_gemini(
-              followup_prompt, pil_imgs=pil_imgs, file_part=extra_file
-          )
-          return ans if not err else err
-        finally:
-          if tmp_audio_path and os.path.exists(tmp_audio_path):
-            os.unlink(tmp_audio_path)
-          if remote_audio is not None:
-            try:
-              genai.delete_file(remote_audio.name)
-            except Exception:
-              pass
+        followup_prompt = (
+            f"{FORENSIC_RULES}\n"
+            "Алдыңғы сараптама деректері:\n"
+            f"- Пайыз: {pct if pct is not None else 'Белгісіз'}%\n"
+            f"- Қорытынды: {verdict}\n"
+            f"- Негіздеме: {reason}\n"
+            f"Сұрақ-жауап тарихы:\n{hist_block}\n\n"
+            f"Қазіргі сұрақ: {clean_q}"
+        )
+        ans, err = run_gemini(
+            followup_prompt, pil_imgs=pil_imgs, audio_part=extra_audio
+        )
+        return ans if not err else err
 
       reply = run_with_progress(_answer_followup)
       st.session_state[history_key].append(
@@ -753,7 +752,7 @@ def render_forensic_result(
     section_key="default",
     pil_imgs=None,
     audio_bytes=None,
-    audio_name="audio.wav",
+    audio_name="audio.m4a",
 ):
   if pct is None:
     st.markdown(
@@ -930,7 +929,7 @@ with tab3:
       raw_audio = uploaded_audio.getvalue()
       audio_fname = uploaded_audio.name
       pct, verdict, reason = run_with_progress(
-          lambda: analyze_audio_file(uploaded_audio)
+          lambda: analyze_audio_file(raw_audio, audio_fname)
       )
       st.session_state["audio_result"] = (pct, verdict, reason)
       st.session_state["audio_bytes"] = raw_audio
@@ -943,7 +942,7 @@ with tab3:
         section_key="audio",
         pil_imgs=None,
         audio_bytes=st.session_state.get("audio_bytes"),
-        audio_name=st.session_state.get("audio_name", "audio.wav"),
+        audio_name=st.session_state.get("audio_name", "audio.m4a"),
     )
 
 with tab4:
