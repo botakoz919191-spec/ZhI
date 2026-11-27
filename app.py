@@ -21,6 +21,9 @@ st.markdown(
 <style>
     @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap');
 
+    header[data-testid="stHeader"] {display: none !important;}
+    #MainMenu {visibility: hidden !important;}
+
     html, body, [class*="css"] {
         font-family: 'Manrope', sans-serif !important;
         font-size: 16.5px !important;
@@ -38,6 +41,31 @@ st.markdown(
         padding-top: 1.4rem !important;
         padding-bottom: 2.5rem !important;
         max-width: 1280px !important;
+    }
+
+    .corner-share-mark {
+        position: fixed;
+        top: 10px;
+        right: 12px;
+        z-index: 9999;
+        width: 24px;
+        height: 24px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.85);
+        border: 1px solid #cbd5e1;
+        color: #1e3a8a;
+        font-size: 12px;
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+        opacity: 0.65;
+        transition: opacity 0.15s ease;
+    }
+    .corner-share-mark:hover {
+        opacity: 1;
     }
 
     .top-navbar {
@@ -272,9 +300,12 @@ st.markdown(
         font-size: 15.5px !important;
     }
 </style>
+<a class="corner-share-mark" href="#top" title="Бөлісу / Басына өту">↗</a>
 """,
     unsafe_allow_html=True,
 )
+
+st.markdown('<div id="top"></div>', unsafe_allow_html=True)
 
 st.markdown(
     """
@@ -303,55 +334,48 @@ MODELS_LIST = [
 ]
 
 FORENSIC_RULES = """
-Сіз — заңдық дәлелділік деңгейінде жұмыс істейтін қатаң әрі жан-жақты цифрлық криминалист-сарапшысыз.
-Жылдамдықтан гөрі дәлдік пен жан-жақты тексеру ең басты орында. Жаттанды сөздермен жауап бермеңіз.
+Сіз заңдық дәлелділік деңгейінде жұмыс істейтін қатаң әрі жан-жақты цифрлық криминалист-сарапшысыз.
+Жаттанды сөздермен жауап бермеңіз.
 
-ЕҢ МАҢЫЗДЫ ЕРЕЖЕ — ЖАРТЫЛАЙ ЖИ ӨҢДЕУДІ (ШАШ, КИІМ, БЕТ, ФОН, МӘТІН) ҚАТЕСІЗ АНЫҚТАУ:
-- Егер адамның бейнесінде тек шаш үлгісі/түсі/көлемі, киім/жака/мата, бет ретуші, фон немесе тақтадағы жазу ЖИ арқылы өзгертіліп, қалған бөлігі шынайы күйінде қалса да, бұл ЖИ АРАЛАСУЫ болып саналады! Мұндай жағдайда пайызды ЕШҚАШАН 0%-ке түсірмеңіз.
-- Өзгертілген аймақтың көлеміне және ЖИ іздерінің айқындығына қарай пайызды нақты қойыңыз (мысалы, бір элементті өзгерту/монтаж әдетте 15%–65% аралығында, ал толық генерация/deepfake 65%–100% аралығында болуы мүмкін — нақты байқалған дәлелге сүйеніңіз).
-
-ЖАН-ЖАҚТЫ ТЕКСЕРУ ТІЗІМІ (ӘРҚАЙСЫСЫН БӨЛЕК ҚАРАҢЫЗ):
-1. **Шаш және шаш жиегі**: талшықтардың бірігуі, шаш пен маңдай/құлақ/мойын/иық шекарасындағы ореол, жасанды жылтыр немесе біркелкі текстура.
-2. **Киім, жака және мата**: жаканың пішіні, тігіс сызықтары, матаның табиғи қатпары, түс ауысуы және денемен/фонмен жапсарласу жиегі.
-3. **Бет, көз және анатомия**: тері кедір-бұдыры, көз/қабақ/ерін/тіс/құлақ/саусақ симметриясы мен ретушь/синтез іздері.
-4. **Жарық, көлеңке және кеңістік**: жарық көзінің бағыты, көлеңкелердің бағыты мен жұмсақтығы, фонмен үйлесімділігі.
-5. **Мәтіндер мен жазулар**: тақтадағы, экрандағы, плакаттағы немесе қағаздағы әріптердің тұтастығы, бұрмалануы немесе ауысуы.
-6. **Видео**: кадрлар арасындағы қимыл үзілісі, бет/шаш/киім/фонның кадр сайын құбылуы немесе монтаж іздері.
-7. **Аудио**: дауыстың синтетикалық/клондалған белгілері, интонация/тыныс алудың табиғилығы, дыбыстың кесілуі/склейкасы, фондық шудың үзілуі.
-
-ЗАҢДЫҚ ДӘЛДІК:
+ҚАТАҢ ЕРЕЖЕ:
+- Егер шаш үлгісі, шаш көлемі/құрылымы, киім/жака, бет, фон, жарық, көлеңке, мәтін/тақта, видео кадры немесе аудио ЖИ арқылы жасалса немесе өзгертілсе, оны міндетті түрде ЖИ араласуы ретінде анықтаңыз.
+- Шаш немесе киім өзгертілген жағдайда оны «жай ғана смартфон өңдеуі» деп емес, ЖИ генерациясы/монтажы ретінде бағалап, нақты өзгеріс пайызын қойыңыз.
 - Құқықтық сұрақтарда қате немесе расталмаған бап нөмірін айтпай, нақты құқықтық қағидаттар мен ресми сараптама/органдар (Adilet, 102, 1414) арқылы тексеру қажеттігін ашық көрсетіңіз.
 
-ПАЙЫЗ ШКАЛАСЫ (0-ден 100-ге дейінгі ЖИ / синтетикалық өзгеріс пайызы):
-- 0% - 5%: Ешқандай ЖИ/монтаж/клондау белгісі мүлдем байқалмайтын таза түсірілім/жазба.
-- 6% - 50%: Ішінара ЖИ өңдеу немесе монтаж (шаш, киім/жака, бет түзету, такта жазуының өзгеруі, фон/эффект/склейка).
-- 51% - 100%: Басым немесе толық ЖИ генерациясы, deepfake, жасанды бейне/сахна немесе синтетикалық/клондалған аудио.
+ТЕКСЕРІС БАҒЫТТАРЫ:
+1. Шаш және шаш жиегінің табиғилығы немесе ЖИ арқылы жасалуы/өзгеруі.
+2. Киім, жака, мата текстурасы мен тігістердің сәйкестігі.
+3. Бет, көз, қабақ, ерін, құлақ, саусақ және тері құрылымы.
+4. Жарық бағыты, көлеңкелер және кеңістік үйлесімі.
+5. Тақта, экран, плакат немесе қағаздағы жазулар мен әріптер.
+6. Видео кадрларындағы қимыл, ауысу және монтаж белгілері.
+7. Аудиодағы дауыс клондау/синтез, интонация, тыныс алу және склейка белгілері.
+
+ПАЙЫЗ ШКАЛАСЫ:
+- 0% - 5%: Ешқандай ЖИ/монтаж/клондау белгісі жоқ таза түсірілім/жазба.
+- 6% - 50%: Ішінара ЖИ өңдеу немесе монтаж (шаш, киім/жака, бет, мәтін, фон, эффект немесе аудио бөлігін өзгерту).
+- 51% - 100%: Басым немесе толық ЖИ генерациясы, deepfake, жасанды образ/сахна немесе синтетикалық/клондалған аудио.
 
 ЖАУАП ФОРМАТЫН ДӘЛ САҚТАҢЫЗ:
 SCORE: [0 мен 100 арасындағы сан]
 VERDICT: [Қысқа әрі нақты қорытынды]
-REASON: [Шаш, киім/жака, бет/анатомия, жарық/көлеңке, мәтін/тақта, видео/аудио бойынша нақты табылған дәлелдер және қажет болса заңдық/сараптамалық ескертпе]
+REASON: [Нақты байқалған визуалдық немесе акустикалық дәлелдер және қажет болса заңдық/сараптамалық ескертпе]
 """
 
 
 def run_with_progress(task_fn):
   status_box = st.empty()
   prog_bar = st.progress(0)
-  steps = [
-      (12, "### Терең талдау — 12% (Бастапқы тексеру және дайындық)"),
-      (38, "### Терең талдау — 38% (Деталдар, бет, шаш және киім талдануда)"),
-      (68, "### Терең талдау — 68% (Жарық, мәтін/монтаж және акустика тексерілуде)"),
-  ]
-  for pct_val, label_txt in steps[:2]:
-    status_box.markdown(label_txt)
-    prog_bar.progress(pct_val)
-    time.sleep(0.18)
-
-  status_box.markdown(steps[2][1])
-  prog_bar.progress(steps[2][0])
+  status_box.markdown("### Тексерілуде — 15%")
+  prog_bar.progress(15)
+  time.sleep(0.15)
+  status_box.markdown("### Тексерілуде — 45%")
+  prog_bar.progress(45)
+  time.sleep(0.15)
+  status_box.markdown("### Тексерілуде — 80%")
+  prog_bar.progress(80)
   result = task_fn()
-
-  status_box.markdown("### Терең талдау — 100% (Қорытынды тексерілді)")
+  status_box.markdown("### Тексерілуде — 100%")
   prog_bar.progress(100)
   time.sleep(0.15)
   status_box.empty()
@@ -435,6 +459,7 @@ def parse_score_verdict_reason(res_text):
       "клондау",
       "бұрмаланған",
       "ауыстырылған",
+      "шаш",
   ]
   no_ai_phrases = [
       "өзгеріс жоқ",
@@ -449,13 +474,13 @@ def parse_score_verdict_reason(res_text):
         p in lower_txt for p in no_ai_phrases
     ):
       pct_in_text = re.search(r"([1-9][0-9]?|100)\s*%", reason)
-      score = float(pct_in_text.group(1)) if pct_in_text else 45.0
+      score = float(pct_in_text.group(1)) if pct_in_text else 55.0
     else:
       score = 0.0
   elif score == 0.0 and any(m in lower_txt for m in ai_markers):
     if not any(p in lower_txt for p in no_ai_phrases):
       pct_in_text = re.search(r"([1-9][0-9]?|100)\s*%", reason)
-      score = float(pct_in_text.group(1)) if pct_in_text else 35.0
+      score = float(pct_in_text.group(1)) if pct_in_text else 45.0
 
   return score, verdict, reason
 
@@ -492,10 +517,9 @@ def run_gemini(prompt_text, pil_imgs=None, file_part=None):
 def analyze_visual_media(pil_imgs, media_type="фото"):
   first_prompt = (
       f"{FORENSIC_RULES}\n"
-      f"1-КЕЗЕҢ (Алғашқы толық сканерлеу — {media_type}):\n"
-      "Шаш, киім/жака, бет/көз/саусақ, жарық/көлеңке, мәтін/тақта және"
-      " кадрлардың әрқайсысын жеке тексеріп, барлық ықтимал ЖИ немесе"
-      " монтаж белгілерін тізіп шығыңыз."
+      f"Материал түрі: {media_type}. Шаш, киім/жака, бет/көз/саусақ,"
+      " жарық/көлеңке, мәтін/тақта және кадрлардың әрқайсысын жеке тексеріп,"
+      " барлық ЖИ немесе монтаж белгілерін анықтаңыз."
   )
   first_res, err = run_gemini(first_prompt, pil_imgs=pil_imgs)
   if err:
@@ -503,12 +527,10 @@ def analyze_visual_media(pil_imgs, media_type="фото"):
 
   second_prompt = (
       f"{FORENSIC_RULES}\n"
-      f"2-КЕЗЕҢ (Қайта тексеру және қателікке жол бермеу — {media_type}):\n"
-      "1-кезеңдегі талдауды өз бетінше қайта тексеріңіз. Шаш немесе киім"
-      " сияқты жеке элемент өзгертіліп, қалғаны шынайы болып тұрса да,"
-      " сол өзгерісті есепке алып, пайызды (0–100) және негіздемені"
-      " нақтылаңыз.\n\n"
-      f"1-КЕЗЕҢ НӘТИЖЕСІ:\n{first_res}"
+      f"Материал түрі: {media_type}. Алдыңғы талдауды қайта тексеріп,"
+      " шаш/киім/бет/мәтін/монтаж өзгерістерін нақтылап, 0-ден 100-ге"
+      " дейінгі пайызды және негіздемені дәл қорытындылаңыз.\n\n"
+      f"Алғашқы талдау:\n{first_res}"
   )
   final_res, err2 = run_gemini(second_prompt, pil_imgs=pil_imgs)
   if err2:
@@ -528,10 +550,9 @@ def analyze_audio_file(uploaded_audio):
     uploaded_remote = genai.upload_file(path=tmp_path)
     audio_prompt = (
         f"{FORENSIC_RULES}\n"
-        "Материал түрі: АУДИО (терең акустикалық және клондау сараптамасы).\n"
-        "Дауыстың табиғилығын, ЖИ синтез/клондау белгілерін, сөз/фраза"
-        " арасындағы склейка немесе монтаж іздерін, тыныс алу мен фондық"
-        " шуды өте мұқият әрі қателіксіз талдаңыз."
+        "Материал түрі: АУДИО. Дауыстың табиғилығын, ЖИ синтез/клондау"
+        " белгілерін, склейка/монтаж іздерін, тыныс алу мен фондық шуды"
+        " мұқият тексеріңіз."
     )
     res_text, err = run_gemini(audio_prompt, file_part=uploaded_remote)
     if err:
@@ -558,7 +579,7 @@ def render_followup_qa(
     audio_bytes=None,
     audio_name="audio.wav",
 ):
-  st.markdown("### 🔁 Осы сараптама бойынша сұрақ қою (техникалық және заңдық)")
+  st.markdown("### 🔁 Осы сараптама бойынша сұрақ қою")
   history_key = f"followup_qa_{section_key}"
   if history_key not in st.session_state:
     st.session_state[history_key] = []
@@ -568,8 +589,7 @@ def render_followup_qa(
       st.markdown(item["content"])
 
   q_text = st.text_input(
-      "Кез келген сұрағыңызды жазыңыз (шаш/киім/бет/мәтін деталдары, ЖИ"
-      " пайызы, дауыс клондау немесе заңдық мәселе):",
+      "Сұрағыңызды жазыңыз:",
       key=f"followup_input_{section_key}",
   )
   if st.button("Сұрақты жіберу", key=f"followup_btn_{section_key}"):
@@ -596,9 +616,6 @@ def render_followup_qa(
 
           followup_prompt = (
               f"{FORENSIC_RULES}\n"
-              "Қолданушы осы нақты сараптамаға қатысты терең сұрақ қойып"
-              " отыр. Жаттанды жауап бермей, дәл сұрақтың мәніне жауап"
-              " беріңіз.\n"
               "Алдыңғы сараптама деректері:\n"
               f"- Пайыз: {pct if pct is not None else 'Белгісіз'}%\n"
               f"- Қорытынды: {verdict}\n"
@@ -645,7 +662,7 @@ def render_forensic_result(
     st.markdown(
         f"""
         <div class="report-card">
-            <h4>🔍 Техникалық мәлімет:</h4>
+            <h4>🔍 Техникалық мәлімет</h4>
             <p>{reason}</p>
         </div>
         """,
@@ -656,7 +673,7 @@ def render_forensic_result(
   st.markdown(
       f"""
         <div class="score-hero">
-            <div class="score-label">ЖИ / Синтетикалық өзгеріс көрсеткіші</div>
+            <div class="score-label">ЖИ өзгеріс көрсеткіші</div>
             <div class="score-number">{pct:.0f}%</div>
             <div class="score-bar-wrap">
                 <div class="score-bar-fill" style="width: {pct:.0f}%;"></div>
@@ -668,27 +685,24 @@ def render_forensic_result(
 
   if pct > 50.0:
     st.markdown(
-        f'<div class="verdict-ai">⚠️ ҚОРЫТЫНДЫ: {verdict} (ЖИ / Монтаж:'
-        f' {pct:.0f}%)</div>',
+        f'<div class="verdict-ai">⚠️ ҚОРЫТЫНДЫ: {verdict}</div>',
         unsafe_allow_html=True,
     )
   elif pct > 5.0:
     st.markdown(
-        f'<div class="verdict-effect">⚡ ҚОРЫТЫНДЫ: {verdict} (Өңдеу / Эффект'
-        f' / Өзгеріс: {pct:.0f}%)</div>',
+        f'<div class="verdict-effect">⚡ ҚОРЫТЫНДЫ: {verdict}</div>',
         unsafe_allow_html=True,
     )
   else:
     st.markdown(
-        f'<div class="verdict-real">✅ ҚОРЫТЫНДЫ: {verdict} (ЖИ: {pct:.0f}% |'
-        f' Шынайылық: {100 - pct:.0f}%)</div>',
+        f'<div class="verdict-real">✅ ҚОРЫТЫНДЫ: {verdict}</div>',
         unsafe_allow_html=True,
     )
 
   st.markdown(
       f"""
         <div class="report-card">
-            <h4>🔍 Сараптамалық негіздеме:</h4>
+            <h4>🔍 Сараптамалық негіздеме</h4>
             <p>{reason}</p>
         </div>
         """,
