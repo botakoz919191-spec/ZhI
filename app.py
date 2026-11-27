@@ -381,4 +381,217 @@ def run_gemini(prompt_text, pil_imgs=None, file_part=None):
         contents.append(file_part)
 
       resp = model.generate_content(contents)
-      if resp and resp.
+      if resp and resp.text:
+        return resp.text, None
+    except Exception as e:
+      last_err = str(e)
+      continue
+
+  return None, f"⚠️ API қатесі: {last_err}"
+
+
+def analyze_visual_media(pil_imgs, media_type="фото"):
+  prompt = (
+      f"{FORENSIC_RULES}\n"
+      f"Материал түрі: {media_type}. Материал мазмұнына қарамай, кез келген"
+      " көрініс пен өзгерісті объективті бағалаңыз."
+  )
+  res_text, err = run_gemini(prompt, pil_imgs=pil_imgs)
+  if err:
+    return 0.0, "Қате", err
+  return parse_score_verdict_reason(res_text)
+
+
+def analyze_audio_file(uploaded_audio):
+  tmp_path = None
+  uploaded_remote = None
+  try:
+    suffix = os.path.splitext(uploaded_audio.name)[1] or ".wav"
+    with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as tmp:
+      tmp.write(uploaded_audio.getvalue())
+      tmp_path = tmp.name
+
+    uploaded_remote = genai.upload_file(path=tmp_path)
+    prompt = (
+        f"{FORENSIC_RULES}\n"
+        "Материал түрі: АУДИО. Кез келген дыбыстық немесе дауыстық"
+        " материалды объективті тексеріңіз."
+    )
+    res_text, err = run_gemini(prompt, file_part=uploaded_remote)
+    if err:
+      return 0.0, "Қате", err
+    return parse_score_verdict_reason(res_text)
+  except Exception as e:
+    return 0.0, "Қате", f"Аудио сараптау қатесі: {e}"
+  finally:
+    if tmp_path and os.path.exists(tmp_path):
+      os.unlink(tmp_path)
+    if uploaded_remote is not None:
+      try:
+        genai.delete_file(uploaded_remote.name)
+      except Exception:
+        pass
+
+
+def render_forensic_result(pct, verdict, reason):
+  st.markdown(
+      f"""
+        <div class="score-hero">
+            <div class="score-label">ЖИ / Синтетикалық өзгеріс көрсеткіші</div>
+            <div class="score-number">{pct:.0f}%</div>
+            <div class="score-bar-wrap">
+                <div class="score-bar-fill" style="width: {pct:.0f}%;"></div>
+            </div>
+        </div>
+        """,
+      unsafe_allow_html=True,
+  )
+
+  if pct > 50.0:
+    st.markdown(
+        f'<div class="verdict-ai">⚠️ ҚОРЫТЫНДЫ: {verdict} (ЖИ / Монтаж:'
+        f' {pct:.0f}%)</div>',
+        unsafe_allow_html=True,
+    )
+  elif pct > 5.0:
+    st.markdown(
+        f'<div class="verdict-effect">⚡ ҚОРЫТЫНДЫ: {verdict} (Өңдеу / Эффект'
+        f' / Өзгеріс: {pct:.0f}%)</div>',
+        unsafe_allow_html=True,
+    )
+  else:
+    st.markdown(
+        f'<div class="verdict-real">✅ ҚОРЫТЫНДЫ: {verdict} (ЖИ: {pct:.0f}% |'
+        f' Шынайылық: {100 - pct:.0f}%)</div>',
+        unsafe_allow_html=True,
+    )
+
+  st.markdown(
+      f"""
+        <div class="report-card">
+            <h4 style="margin-top:0; color:#1e3a8a;">🔍 Сараптамалық негіздеме:</h4>
+            <p style="font-size: 15px; line-height: 1.65; color: #334155; margin-bottom:0;">{reason}</p>
+        </div>
+        """,
+      unsafe_allow_html=True,
+  )
+
+
+st.markdown(
+    """
+<div class="header-banner">
+    <div class="header-badge">⚖️ ЦИФРЛЫҚ КРИМИНАЛИСТИКА ЖӘНЕ ЖАЛҒАН КОНТЕНТТЕН ҚОРҒАУ</div>
+    <h1 class="header-title">🛡️ CyberQalqan</h1>
+    <p class="header-subtitle">Кез келген фото, видео және аудио материалдарды нақты сараптау порталы</p>
+</div>
+""",
+    unsafe_allow_html=True,
+)
+
+tab1, tab2, tab3, tab4 = st.tabs([
+    "🖼️ Фото тексеру",
+    "🎥 Видео сараптау",
+    "🎙️ Аудио тексеру",
+    "💬 Сарапшы сұрақ-жауап",
+])
+
+with tab1:
+  st.markdown("### 🖼️ Фотосуретті тексеру")
+  uploaded_photo = st.file_uploader(
+      "Файлдарды осында сүйреп әкеліп тастаңыз",
+      type=["jpg", "jpeg", "png", "webp", "bmp"],
+      key="photo_upload",
+  )
+  if uploaded_photo:
+    pil_img = Image.open(uploaded_photo)
+    st.image(pil_img, caption="Жүктелген фотосурет", width=360)
+    if st.button("Фотоны сараптау", key="photo_btn"):
+      pct, verdict, reason = run_with_progress(
+          lambda: analyze_visual_media([pil_img], media_type="фотосурет")
+      )
+      st.session_state["photo_result"] = (pct, verdict, reason)
+
+  if "photo_result" in st.session_state:
+    render_forensic_result(*st.session_state["photo_result"])
+
+with tab2:
+  st.markdown("### 🎥 Видео сараптау")
+  uploaded_video = st.file_uploader(
+      "Файлдарды осында сүйреп әкеліп тастаңыз",
+      type=["mp4", "mov", "avi", "mkv", "webm"],
+      key="video_upload",
+  )
+  if uploaded_video:
+    st.video(uploaded_video)
+    if st.button("Видеоны сараптау", key="video_btn"):
+      def _proc_video():
+        frames = extract_frames_from_video(
+            uploaded_video.getvalue(), max_frames=8
+        )
+        if not frames:
+          return None
+        return analyze_visual_media(frames, media_type="видео кадрлары")
+
+      res = run_with_progress(_proc_video)
+      if res:
+        st.session_state["video_result"] = res
+      else:
+        st.error("Видеодан кадрларды оқу мүмкін болмады.")
+
+  if "video_result" in st.session_state:
+    render_forensic_result(*st.session_state["video_result"])
+
+with tab3:
+  st.markdown("### 🎙️ Аудио сараптау")
+  uploaded_audio = st.file_uploader(
+      "Файлдарды осында сүйреп әкеліп тастаңыз",
+      type=["mp3", "wav", "m4a", "ogg", "aac"],
+      key="audio_upload",
+  )
+  if uploaded_audio:
+    st.audio(uploaded_audio)
+    if st.button("Аудионы сараптау", key="audio_btn"):
+      pct, verdict, reason = run_with_progress(
+          lambda: analyze_audio_file(uploaded_audio)
+      )
+      st.session_state["audio_result"] = (pct, verdict, reason)
+
+  if "audio_result" in st.session_state:
+    render_forensic_result(*st.session_state["audio_result"])
+
+with tab4:
+  st.markdown("### 💬 Сарапшы консультациясы")
+  if "consult_history" not in st.session_state:
+    st.session_state["consult_history"] = [{
+        "role": "assistant",
+        "content": (
+            "Сәлеметсіз бе! Кез келген фото, видео және аудио материалдағы"
+            " жалған монтажды немесе ЖИ белгілерін талдау бойынша сұрақ"
+            " қойыңыз."
+        ),
+    }]
+
+  for m in st.session_state["consult_history"]:
+    with st.chat_message(m["role"]):
+      st.markdown(m["content"])
+
+  if q := st.chat_input("Сұрағыңызды жазыңыз...", key="consult_input"):
+    st.session_state["consult_history"].append({"role": "user", "content": q})
+    with st.chat_message("user"):
+      st.markdown(q)
+
+    with st.chat_message("assistant"):
+      hist_txt = "\n".join(
+          f"{item['role']}: {item['content']}"
+          for item in st.session_state["consult_history"][-6:]
+      )
+      ans, err = run_with_progress(
+          lambda: run_gemini(
+              f"{FORENSIC_RULES}\nДиалог тарихы:\n{hist_txt}\nСұрақ: {q}"
+          )
+      )
+      out = ans if not err else err
+      st.markdown(out)
+      st.session_state["consult_history"].append(
+          {"role": "assistant", "content": out}
+      )
