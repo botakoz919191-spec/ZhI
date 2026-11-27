@@ -283,9 +283,10 @@ st.markdown(
     }
     .report-card p {
         font-size: 17px !important;
-        line-height: 1.7 !important;
+        line-height: 1.75 !important;
         color: #1e293b !important;
         margin-bottom: 0 !important;
+        white-space: pre-line;
     }
 
     [data-testid="stFileUploader"] section {
@@ -335,31 +336,23 @@ MODELS_LIST = [
 
 FORENSIC_RULES = """
 Сіз заңдық дәлелділік деңгейінде жұмыс істейтін қатаң әрі жан-жақты цифрлық криминалист-сарапшысыз.
-Жаттанды сөздермен жауап бермеңіз.
+Жаттанды сөздермен немесе құрғақ штамптармен жауап бермеңіз!
 
-ҚАТАҢ ЕРЕЖЕ:
-- Егер шаш үлгісі, шаш көлемі/құрылымы, киім/жака, бет, фон, жарық, көлеңке, мәтін/тақта, видео кадры немесе аудио ЖИ арқылы жасалса немесе өзгертілсе, оны міндетті түрде ЖИ араласуы ретінде анықтаңыз.
-- Шаш немесе киім өзгертілген жағдайда оны «жай ғана смартфон өңдеуі» деп емес, ЖИ генерациясы/монтажы ретінде бағалап, нақты өзгеріс пайызын қойыңыз.
-- Құқықтық сұрақтарда қате немесе расталмаған бап нөмірін айтпай, нақты құқықтық қағидаттар мен ресми сараптама/органдар (Adilet, 102, 1414) арқылы тексеру қажеттігін ашық көрсетіңіз.
-
-ТЕКСЕРІС БАҒЫТТАРЫ:
-1. Шаш және шаш жиегінің табиғилығы немесе ЖИ арқылы жасалуы/өзгеруі.
-2. Киім, жака, мата текстурасы мен тігістердің сәйкестігі.
-3. Бет, көз, қабақ, ерін, құлақ, саусақ және тері құрылымы.
-4. Жарық бағыты, көлеңкелер және кеңістік үйлесімі.
-5. Тақта, экран, плакат немесе қағаздағы жазулар мен әріптер.
-6. Видео кадрларындағы қимыл, ауысу және монтаж белгілері.
-7. Аудиодағы дауыс клондау/синтез, интонация, тыныс алу және склейка белгілері.
+ТАЛДАУ СТИЛІ ЖӘНЕ МАЗМҰНЫ:
+- Материалды жалпылама және әрбір бөлшегі бойынша жан-жақты талдаңыз: кадрда/суретте/видеода/аудиода не бейнеленгені, қандай элементтер қалай көрінетіні, жарық/көлеңке/текстура/мәтін/қимыл немесе дыбыс ерекшеліктері қандай екені және қойылған пайыздың неліктен дәл сол мәнге сәйкес келетіні толық түсіндірілсін.
+- Қойылған пайыз бен талдау өзара үйлесімді болуы тиіс: пайыз неге осындай шыққанын материалдағы нақты байқалған элементтермен негіздеңіз.
+- Заңдылыққа немесе құқықтық мәселеге қатысты пікірді тек нақты заңсыздық, құқықбұзушылық, жалғандық/алаяқтық/жеке өмірге қол сұғу белгісі немесе пайдаланушының заңға қатысты сұрағы болғанда ғана айтыңыз; қате немесе расталмаған бап нөмірін ойдан шығармаңыз.
+- Шаш үлгісі, киім/жака, бет, фон, жарық, көлеңке, мәтін/тақта, видео кадры немесе аудио ЖИ арқылы жасалса немесе өзгертілсе, оны міндетті түрде ЖИ араласуы ретінде бағалап, нақты өзгеріс пайызын қойыңыз.
 
 ПАЙЫЗ ШКАЛАСЫ:
-- 0% - 5%: Ешқандай ЖИ/монтаж/клондау белгісі жоқ таза түсірілім/жазба.
+- 0% - 5%: ЖИ/монтаж/клондау белгісі жоқ таза түсірілім/жазба.
 - 6% - 50%: Ішінара ЖИ өңдеу немесе монтаж (шаш, киім/жака, бет, мәтін, фон, эффект немесе аудио бөлігін өзгерту).
 - 51% - 100%: Басым немесе толық ЖИ генерациясы, deepfake, жасанды образ/сахна немесе синтетикалық/клондалған аудио.
 
 ЖАУАП ФОРМАТЫН ДӘЛ САҚТАҢЫЗ:
 SCORE: [0 мен 100 арасындағы сан]
 VERDICT: [Қысқа әрі нақты қорытынды]
-REASON: [Нақты байқалған визуалдық немесе акустикалық дәлелдер және қажет болса заңдық/сараптамалық ескертпе]
+REASON: [Пайыз көрсеткішіне сай толық әрі жан-жақты талдау: көрсеткіштер/элементтер бойынша нақты сипаттама, байқалған ерекшеліктер, және тек заңсыздық/құқықтық мәселе болса ғана заңдылыққа қатысты нақты пікір]
 """
 
 
@@ -459,7 +452,6 @@ def parse_score_verdict_reason(res_text):
       "клондау",
       "бұрмаланған",
       "ауыстырылған",
-      "шаш",
   ]
   no_ai_phrases = [
       "өзгеріс жоқ",
@@ -517,9 +509,11 @@ def run_gemini(prompt_text, pil_imgs=None, file_part=None):
 def analyze_visual_media(pil_imgs, media_type="фото"):
   first_prompt = (
       f"{FORENSIC_RULES}\n"
-      f"Материал түрі: {media_type}. Шаш, киім/жака, бет/көз/саусақ,"
-      " жарық/көлеңке, мәтін/тақта және кадрлардың әрқайсысын жеке тексеріп,"
-      " барлық ЖИ немесе монтаж белгілерін анықтаңыз."
+      f"Материал түрі: {media_type}. Материалды жалпылама және әрбір"
+      " көрсеткіш/бөлшек (бейнеленген нысандар/адамдар, бет пен шаш, киім"
+      " мен жака, жарық пен көлеңке, мәтін/тақта, фон және кадрлар)"
+      " бойынша толық талдап, байқалған ерекшеліктер мен ЖИ/монтаж"
+      " белгілерін нақты анықтаңыз."
   )
   first_res, err = run_gemini(first_prompt, pil_imgs=pil_imgs)
   if err:
@@ -528,8 +522,8 @@ def analyze_visual_media(pil_imgs, media_type="фото"):
   second_prompt = (
       f"{FORENSIC_RULES}\n"
       f"Материал түрі: {media_type}. Алдыңғы талдауды қайта тексеріп,"
-      " шаш/киім/бет/мәтін/монтаж өзгерістерін нақтылап, 0-ден 100-ге"
-      " дейінгі пайызды және негіздемені дәл қорытындылаңыз.\n\n"
+      " қойылған пайызға сай толық әрі жан-жақты талдау жазыңыз"
+      " (жаттанды сөздерсіз, нақты байқалған көрсеткіштер бойынша).\n\n"
       f"Алғашқы талдау:\n{first_res}"
   )
   final_res, err2 = run_gemini(second_prompt, pil_imgs=pil_imgs)
@@ -550,9 +544,9 @@ def analyze_audio_file(uploaded_audio):
     uploaded_remote = genai.upload_file(path=tmp_path)
     audio_prompt = (
         f"{FORENSIC_RULES}\n"
-        "Материал түрі: АУДИО. Дауыстың табиғилығын, ЖИ синтез/клондау"
-        " белгілерін, склейка/монтаж іздерін, тыныс алу мен фондық шуды"
-        " мұқият тексеріңіз."
+        "Материал түрі: АУДИО. Дауыстың тембрін, интонациясын, тыныс алу"
+        " мен үзілістерді, склейка/монтаж іздерін, фондық шуды және"
+        " синтез/клондау белгілерін толық әрі жан-жақты талдаңыз."
     )
     res_text, err = run_gemini(audio_prompt, file_part=uploaded_remote)
     if err:
@@ -581,8 +575,13 @@ def render_followup_qa(
 ):
   st.markdown("### 🔁 Осы сараптама бойынша сұрақ қою")
   history_key = f"followup_qa_{section_key}"
+  input_key = f"followup_input_{section_key}"
+  clear_flag_key = f"clear_followup_input_{section_key}"
+
   if history_key not in st.session_state:
     st.session_state[history_key] = []
+  if st.session_state.pop(clear_flag_key, False):
+    st.session_state[input_key] = ""
 
   for item in st.session_state[history_key]:
     with st.chat_message(item["role"]):
@@ -590,7 +589,7 @@ def render_followup_qa(
 
   q_text = st.text_input(
       "Сұрағыңызды жазыңыз:",
-      key=f"followup_input_{section_key}",
+      key=input_key,
   )
   if st.button("Сұрақты жіберу", key=f"followup_btn_{section_key}"):
     if q_text.strip():
@@ -640,6 +639,7 @@ def render_followup_qa(
       st.session_state[history_key].append(
           {"role": "assistant", "content": reply}
       )
+      st.session_state[clear_flag_key] = True
       st.rerun()
     else:
       st.warning("Алдымен сұрағыңызды жазыңыз.")
@@ -702,7 +702,7 @@ def render_forensic_result(
   st.markdown(
       f"""
         <div class="report-card">
-            <h4>🔍 Сараптамалық негіздеме</h4>
+            <h4>🔍 Толық сараптамалық талдау</h4>
             <p>{reason}</p>
         </div>
         """,
@@ -745,6 +745,16 @@ with tab1:
       type=["jpg", "jpeg", "png", "webp", "bmp"],
       key="photo_upload",
   )
+  current_photo_id = (
+      f"{uploaded_photo.name}_{uploaded_photo.size}" if uploaded_photo else None
+  )
+  if st.session_state.get("last_photo_id") != current_photo_id:
+    st.session_state["last_photo_id"] = current_photo_id
+    st.session_state.pop("photo_result", None)
+    st.session_state.pop("photo_imgs", None)
+    st.session_state.pop("followup_qa_photo", None)
+    st.session_state["clear_followup_input_photo"] = True
+
   if uploaded_photo:
     pil_img = Image.open(uploaded_photo)
     st.image(pil_img, caption="Жүктелген фотосурет", width=380)
@@ -755,6 +765,7 @@ with tab1:
       st.session_state["photo_result"] = (pct, verdict, reason)
       st.session_state["photo_imgs"] = [pil_img]
       st.session_state.pop("followup_qa_photo", None)
+      st.session_state["clear_followup_input_photo"] = True
 
   if "photo_result" in st.session_state:
     render_forensic_result(
@@ -770,6 +781,16 @@ with tab2:
       type=["mp4", "mov", "avi", "mkv", "webm"],
       key="video_upload",
   )
+  current_video_id = (
+      f"{uploaded_video.name}_{uploaded_video.size}" if uploaded_video else None
+  )
+  if st.session_state.get("last_video_id") != current_video_id:
+    st.session_state["last_video_id"] = current_video_id
+    st.session_state.pop("video_result", None)
+    st.session_state.pop("video_imgs", None)
+    st.session_state.pop("followup_qa_video", None)
+    st.session_state["clear_followup_input_video"] = True
+
   if uploaded_video:
     st.video(uploaded_video)
     if st.button("Видеоны сараптау", key="video_btn"):
@@ -789,6 +810,7 @@ with tab2:
         st.session_state["video_result"] = res
         st.session_state["video_imgs"] = frames_holder
         st.session_state.pop("followup_qa_video", None)
+        st.session_state["clear_followup_input_video"] = True
       else:
         st.error("Видеодан кадрларды оқу мүмкін болмады.")
 
@@ -806,6 +828,17 @@ with tab3:
       type=["mp3", "wav", "m4a", "ogg", "aac"],
       key="audio_upload",
   )
+  current_audio_id = (
+      f"{uploaded_audio.name}_{uploaded_audio.size}" if uploaded_audio else None
+  )
+  if st.session_state.get("last_audio_id") != current_audio_id:
+    st.session_state["last_audio_id"] = current_audio_id
+    st.session_state.pop("audio_result", None)
+    st.session_state.pop("audio_bytes", None)
+    st.session_state.pop("audio_name", None)
+    st.session_state.pop("followup_qa_audio", None)
+    st.session_state["clear_followup_input_audio"] = True
+
   if uploaded_audio:
     st.audio(uploaded_audio)
     if st.button("Аудионы сараптау", key="audio_btn"):
@@ -818,6 +851,7 @@ with tab3:
       st.session_state["audio_bytes"] = raw_audio
       st.session_state["audio_name"] = audio_fname
       st.session_state.pop("followup_qa_audio", None)
+      st.session_state["clear_followup_input_audio"] = True
 
   if "audio_result" in st.session_state:
     render_forensic_result(
