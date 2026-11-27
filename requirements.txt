@@ -1,3 +1,4 @@
 streamlit
-google-generativeai>=0.8.3
-Pillow
+pillow
+google-generativeai
+opencv-python-headlesshttps://github.com/botakoz919191-spec/ZhI/blob/main/requirements.txt
