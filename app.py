@@ -1,391 +1,384 @@
-import streamlit as st
-import time
-import tempfile
 import os
+import tempfile
+import time
+import cv2
 from PIL import Image
 import google.generativeai as genai
-import cv2
+import streamlit as st
 
 st.set_page_config(
-    page_title="CyberShield.kz — Цифрлық сараптама порталы",
-    page_icon="⚖️",
-    layout="wide"
+    page_title="CyberQalqan — Цифрлық сараптама порталы",
+    page_icon="🛡️",
+    layout="wide",
 )
 
-st.markdown("""
+if "keep_alive_ts" not in st.session_state:
+  st.session_state["keep_alive_ts"] = time.time()
+
+st.markdown(
+    """
 <style>
-    .stApp { background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%) !important; }
-    
+    @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap');
+
+    html, body, [class*="css"] {
+        font-family: 'Manrope', sans-serif;
+    }
+
+    .stApp {
+        background:
+            radial-gradient(circle at 12% 10%, rgba(56, 189, 248, 0.16), transparent 34%),
+            radial-gradient(circle at 88% 14%, rgba(99, 102, 241, 0.16), transparent 36%),
+            linear-gradient(160deg, #f8fafc 0%, #eef2ff 52%, #e0f2fe 100%) !important;
+    }
+
     .top-navbar {
-        background: #ffffff;
-        border: 1px solid #cbd5e1; 
-        padding: 14px 24px; 
-        border-radius: 14px;
-        display: flex; 
-        justify-content: space-between; 
-        align-items: center; 
-        margin-bottom: 24px; 
-        font-size: 14px; 
-        color: #1e293b;
-        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
-        flex-wrap: wrap; 
+        background: rgba(255, 255, 255, 0.92);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(37, 99, 235, 0.18);
+        padding: 14px 22px;
+        border-radius: 16px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        font-size: 14px;
+        color: #0f172a;
+        box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+        flex-wrap: wrap;
         gap: 12px;
     }
-    .top-navbar a { color: #2563eb; text-decoration: none; font-weight: 700; }
+    .top-navbar a {
+        color: #1d4ed8;
+        text-decoration: none;
+        font-weight: 800;
+        border-bottom: 2px solid rgba(29, 78, 216, 0.25);
+    }
+    .top-navbar a:hover {
+        color: #0284c7;
+        border-bottom-color: #0284c7;
+    }
     .phone-item {
-        background: #f8fafc; padding: 6px 12px; border-radius: 8px; border: 1px solid #e2e8f0; font-size: 13px; font-weight: 600;
+        background: linear-gradient(135deg, #eff6ff 0%, #f0f9ff 100%);
+        padding: 6px 12px;
+        border-radius: 999px;
+        border: 1px solid #bfdbfe;
+        font-size: 12.5px;
+        font-weight: 700;
+        color: #1e3a8a;
+        display: inline-block;
+        margin: 2px 0;
     }
-    
+
     .header-banner {
-        background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
-        color: white; padding: 28px; border-radius: 16px; margin-bottom: 24px;
-        box-shadow: 0 10px 15px -3px rgba(37, 99, 235, 0.2);
+        position: relative;
+        overflow: hidden;
+        background: linear-gradient(120deg, #0f172a 0%, #1d4ed8 48%, #0284c7 100%);
+        color: #ffffff;
+        padding: 30px 32px;
+        border-radius: 22px;
+        margin-bottom: 22px;
+        box-shadow: 0 16px 36px rgba(29, 78, 216, 0.28);
+        border: 1px solid rgba(255, 255, 255, 0.22);
     }
-    .header-title { font-size: 30px; font-weight: 800; color: #ffffff; margin: 0; letter-spacing: -0.5px; }
-    .header-subtitle { font-size: 15px; color: #bfdbfe; margin-top: 6px; font-weight: 400; }
+    .header-banner::after {
+        content: "";
+        position: absolute;
+        top: -55%;
+        right: -12%;
+        width: 340px;
+        height: 340px;
+        background: radial-gradient(circle, rgba(125, 211, 252, 0.35), transparent 70%);
+        pointer-events: none;
+    }
+    .header-badge {
+        display: inline-block;
+        background: rgba(255, 255, 255, 0.16);
+        border: 1px solid rgba(255, 255, 255, 0.28);
+        color: #e0f2fe;
+        padding: 5px 12px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.4px;
+        margin-bottom: 10px;
+    }
+    .header-title {
+        font-size: 34px;
+        font-weight: 800;
+        color: #ffffff;
+        margin: 0;
+        letter-spacing: -0.6px;
+        text-shadow: 0 2px 12px rgba(0, 0, 0, 0.22);
+    }
+    .header-subtitle {
+        font-size: 15.5px;
+        color: #e0f2fe;
+        margin-top: 8px;
+        margin-bottom: 0;
+        font-weight: 500;
+    }
+
+    div[data-testid="stTabs"] button {
+        background: rgba(255, 255, 255, 0.78) !important;
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 12px !important;
+        padding: 10px 18px !important;
+        font-weight: 700 !important;
+        color: #1e293b !important;
+        transition: all 0.2s ease !important;
+    }
+    div[data-testid="stTabs"] button[aria-selected="true"] {
+        background: linear-gradient(120deg, #1d4ed8 0%, #0284c7 100%) !important;
+        color: #ffffff !important;
+        border-color: transparent !important;
+        box-shadow: 0 8px 18px rgba(2, 132, 199, 0.28) !important;
+    }
 
     div.stButton > button {
-        background: linear-gradient(90deg, #1e3a8a 0%, #2563eb 100%) !important;
-        color: #ffffff !important; font-size: 15px !important; font-weight: 700 !important;
-        padding: 12px 24px !important; border-radius: 10px !important; width: 100%;
-        box-shadow: 0 4px 6px rgba(37, 99, 235, 0.2);
-        transition: all 0.3s ease;
+        background: linear-gradient(120deg, #1e3a8a 0%, #2563eb 55%, #0284c7 100%) !important;
+        color: #ffffff !important;
+        font-size: 15.5px !important;
+        font-weight: 800 !important;
+        padding: 13px 24px !important;
+        border: none !important;
+        border-radius: 12px !important;
+        width: 100%;
+        box-shadow: 0 8px 20px rgba(37, 99, 235, 0.30);
+        transition: transform 0.2s ease, box-shadow 0.2s ease !important;
     }
     div.stButton > button:hover {
         transform: translateY(-2px);
-        box-shadow: 0 6px 12px rgba(37, 99, 235, 0.3);
+        box-shadow: 0 12px 26px rgba(2, 132, 199, 0.42);
     }
 
-    .verdict-ai { 
-        background-color: #fef2f2; border: 2px solid #ef4444; color: #991b1b; 
-        padding: 18px; border-radius: 12px; font-weight: 700; font-size: 16px; margin-bottom: 16px;
-        box-shadow: 0 4px 6px rgba(239, 68, 68, 0.1);
+    .score-hero {
+        background: linear-gradient(135deg, #ffffff 0%, #f0f9ff 100%);
+        border: 1px solid #bae6fd;
+        border-left: 9px solid #0284c7;
+        border-radius: 18px;
+        padding: 22px 26px;
+        margin-bottom: 16px;
+        box-shadow: 0 12px 26px rgba(2, 132, 199, 0.12);
     }
-    .verdict-effect { 
-        background-color: #fefce8; border: 2px solid #eab308; color: #854d0e; 
-        padding: 18px; border-radius: 12px; font-weight: 700; font-size: 16px; margin-bottom: 16px;
-        box-shadow: 0 4px 6px rgba(234, 179, 8, 0.1);
+    .score-label {
+        font-size: 12.5px;
+        font-weight: 800;
+        color: #0369a1;
+        text-transform: uppercase;
+        letter-spacing: 0.7px;
     }
-    .verdict-real { 
-        background-color: #f0fdf4; border: 2px solid #22c55e; color: #166534; 
-        padding: 18px; border-radius: 12px; font-weight: 700; font-size: 16px; margin-bottom: 16px;
-        box-shadow: 0 4px 6px rgba(34, 197, 94, 0.1);
+    .score-number {
+        font-size: 44px;
+        font-weight: 800;
+        background: linear-gradient(90deg, #1e3a8a, #0284c7);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        line-height: 1.15;
+        margin-top: 4px;
     }
-    
+    .score-bar-wrap {
+        width: 100%;
+        height: 10px;
+        background: #e2e8f0;
+        border-radius: 999px;
+        overflow: hidden;
+        margin-top: 12px;
+    }
+    .score-bar-fill {
+        height: 100%;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #10b981 0%, #f59e0b 50%, #ef4444 100%);
+    }
+
+    .verdict-ai {
+        background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+        border: 2px solid #ef4444;
+        color: #991b1b;
+        padding: 18px 20px;
+        border-radius: 14px;
+        font-weight: 800;
+        font-size: 16px;
+        margin-bottom: 16px;
+        box-shadow: 0 8px 18px rgba(239, 68, 68, 0.14);
+    }
+    .verdict-effect {
+        background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+        border: 2px solid #f59e0b;
+        color: #92400e;
+        padding: 18px 20px;
+        border-radius: 14px;
+        font-weight: 800;
+        font-size: 16px;
+        margin-bottom: 16px;
+        box-shadow: 0 8px 18px rgba(245, 158, 11, 0.14);
+    }
+    .verdict-real {
+        background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+        border: 2px solid #16a34a;
+        color: #166534;
+        padding: 18px 20px;
+        border-radius: 14px;
+        font-weight: 800;
+        font-size: 16px;
+        margin-bottom: 16px;
+        box-shadow: 0 8px 18px rgba(22, 163, 74, 0.14);
+    }
+
     .report-card {
-        background: #ffffff; padding: 22px; border-radius: 14px; border: 1px solid #e2e8f0;
-        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05); margin-bottom: 20px;
+        background: rgba(255, 255, 255, 0.94);
+        padding: 22px 24px;
+        border-radius: 16px;
+        border: 1px solid #cbd5e1;
+        box-shadow: 0 8px 22px rgba(15, 23, 42, 0.06);
+        margin-bottom: 20px;
     }
 
-    /* Streamlit жүктеу батырмасын қазақшаландыру стилі */
     [data-testid="stFileUploader"] section {
-        border: 2px dashed #2563eb !important;
-        background-color: #f8fafc !important;
-        border-radius: 12px !important;
-    }
-    [data-testid="stFileUploader"] section div span {
-        color: transparent !important;
-    }
-    [data-testid="stFileUploader"] section div span::after {
-        content: "Файлдарды осында сүйреп әкеліп тастаңыз";
-        color: #1e293b;
-        font-weight: 600;
-        font-size: 14px;
-        display: block;
-    }
-    [data-testid="stFileUploader"] section small {
-        color: #64748b !important;
-    }
-    [data-testid="stFileUploader"] section button {
-        background-color: #2563eb !important;
-        color: white !important;
-        border-radius: 8px !important;
-        font-weight: bold !important;
-    }
-    [data-testid="stFileUploader"] section button::after {
-        content: " Файлды таңдау";
-    }
-    [data-testid="stFileUploader"] section button span {
-        display: none !important;
+        border: 2px dashed #0284c7 !important;
+        background: rgba(255, 255, 255, 0.85) !important;
+        border-radius: 16px !important;
     }
 </style>
-""", unsafe_allow_html=True)
+""",
+    unsafe_allow_html=True,
+)
 
-st.markdown("""
+st.markdown(
+    """
 <div class="top-navbar">
     <div>🏛️ <b>Әділет министрлігі:</b> <a href="https://www.gov.kz/memleket/entities/adilet" target="_blank">gov.kz/adilet</a></div>
     <div>
-        🛡️ <b>Шұғыл байланыс:</b> 
-        <span class="phone-item">📞 <b>102</b> (Полиция)</span> | 
-        <span class="phone-item">☎️ <b>1414</b> (eGov)</span> | 
-        <span class="phone-item">🆘 <b>111</b> (Балалар құқығы)</span> | 
+        🛡️ <b>Шұғыл байланыс:</b>
+        <span class="phone-item">📞 <b>102</b> (Полиция)</span>
+        <span class="phone-item">☎️ <b>1414</b> (eGov)</span>
+        <span class="phone-item">🆘 <b>111</b> (Балалар құқығы)</span>
         <span class="phone-item">⛑️ <b>150</b> (Дағдарыс орталығы)</span>
     </div>
 </div>
-""", unsafe_allow_html=True)
+""",
+    unsafe_allow_html=True,
+)
 
 GEMINI_KEY = st.secrets.get("GEMINI_KEY", "")
 if GEMINI_KEY:
-    genai.configure(api_key=GEMINI_KEY)
+  genai.configure(api_key=GEMINI_KEY)
+
+MODELS_LIST = ["gemini-2.5-flash", "gemini-1.5-flash"]
+
+FORENSIC_RULES = """
+Сіз заңдық және криминалистикалық сараптама жүргізетін әмбебап цифрлық сарапшысыз.
+Берілген кез келген материалды (адам, жануар, табиғат, нысан, оқиға, қимыл, фон, аудио) алдын ала шектеусіз, бейтарап әрі мұқият тексеріңіз.
+Мақсат: жалған монтаж, синтетикалық генерация, құқыққа қайшы жалған көріністер немесе жалған айыптауларға себеп болатын өзгерістерді анықтау.
+
+ПАЙЫЗ ШКАЛАСЫ (0-ден 100-ге дейінгі ЖИ / синтетикалық өзгеріс пайызы):
+- 0% - 5%: Таза шынайы түсірілім немесе өте жеңіл табиғи/камера эффектісі.
+- 10% - 50%: Ішінара өзгеріс немесе монтаж (фонды ауыстыру, сүзгі/эффект қосу, ішінара өңдеу немесе аудионың бір бөлігін өзгерту).
+- 51% - 100%: Толық ЖИ генерациясы, deepfake, жалған оқиға/қимыл монтажы немесе синтетикалық аудио.
+
+ЖАУАП ФОРМАТЫН ДӘЛ САҚТАҢЫЗ:
+SCORE: [0 мен 100 арасындағы сан]
+VERDICT: [Қысқа әрі нақты қорытынды]
+REASON: [Материалдағы нақты байқалған визуалдық немесе акустикалық дәлелдер]
+"""
+
+
+def run_with_progress(task_fn):
+  status_box = st.empty()
+  prog_bar = st.progress(0)
+  status_box.markdown("**Тексерілуде — 15%**")
+  prog_bar.progress(15)
+  time.sleep(0.08)
+  status_box.markdown("**Тексерілуде — 45%**")
+  prog_bar.progress(45)
+  result = task_fn()
+  status_box.markdown("**Тексерілуде — 80%**")
+  prog_bar.progress(80)
+  time.sleep(0.08)
+  status_box.markdown("**Тексерілуде — 100%**")
+  prog_bar.progress(100)
+  time.sleep(0.12)
+  status_box.empty()
+  prog_bar.empty()
+  return result
+
 
 def compress_image(pil_img, max_size=(1024, 1024)):
-    img_copy = pil_img.copy()
-    img_copy.thumbnail(max_size, Image.Resampling.LANCZOS)
-    return img_copy
+  img_copy = pil_img.copy()
+  img_copy.thumbnail(max_size, Image.Resampling.LANCZOS)
+  return img_copy
 
-def extract_frames_from_video(video_file, max_frames=5):
-    frames = []
-    tmp_path = None
+
+def extract_frames_from_video(video_bytes, max_frames=8):
+  frames = []
+  tmp_path = None
+  try:
+    with tempfile.NamedTemporaryFile(delete=False, suffix=".mp4") as tmp:
+      tmp.write(video_bytes)
+      tmp_path = tmp.name
+
+    cap = cv2.VideoCapture(tmp_path)
+    total_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
+    if total_frames <= 0:
+      cap.release()
+      return frames
+
+    step = max(1, total_frames // max_frames)
+    for i in range(0, total_frames, step):
+      cap.set(cv2.CAP_PROP_POS_FRAMES, i)
+      ret, frame = cap.read()
+      if ret:
+        rgb_frame = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+        frames.append(Image.fromarray(rgb_frame))
+      if len(frames) >= max_frames:
+        break
+    cap.release()
+  finally:
+    if tmp_path and os.path.exists(tmp_path):
+      os.unlink(tmp_path)
+  return frames
+
+
+def parse_score_verdict_reason(res_text):
+  score = 0.0
+  verdict = "Сараптама қорытындысы"
+  reason = res_text
+
+  if "SCORE:" in res_text:
     try:
-        with tempfile.NamedTemporaryFile(delete=False, suffix='.mp4') as tmp:
-            tmp.write(video_file.getvalue())
-            tmp_path = tmp.name
+      score_line = res_text.split("SCORE:", 1)[1].splitlines()[0].strip()
+      cleaned = "".join(c for c in score_line if c.isdigit() or c == ".")
+      if cleaned:
+        score = max(0.0, min(100.0, float(cleaned)))
+    except Exception:
+      pass
 
-        cap = cv2.VideoCapture(tmp_path)
-        total_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
-        
-        if total_frames <= 0:
-            cap.release()
-            return frames
+  if "VERDICT:" in res_text:
+    verdict = res_text.split("VERDICT:", 1)[1].splitlines()[0].strip()
 
-        step = max(1, total_frames // max_frames)
-        for i in range(0, total_frames, step):
-            cap.set(cv2.CAP_PROP_POS_FRAMES, i)
-            ret, frame = cap.read()
-            if ret:
-                rgb_frame = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
-                pil_img = Image.fromarray(rgb_frame)
-                frames.append(pil_img)
-            if len(frames) >= max_frames:
-                break
-        cap.release()
-    except Exception as e:
-        st.error(f"Қате орын алды: {e}")
-    finally:
-        if tmp_path and os.path.exists(tmp_path):
-            os.unlink(tmp_path)
-    return frames
+  if "REASON:" in res_text:
+    reason = res_text.split("REASON:", 1)[1].strip()
 
-def call_gemini_chat(system_prompt, chat_history, user_new_msg, pil_imgs=None):
-    if not GEMINI_KEY:
-        return "⚠️ Gemini API кілті (GEMINI_KEY) Streamlit Secrets бөлімінде көрсетілмеген!"
+  return score, verdict, reason
 
-    models_to_try = ['gemini-2.5-flash', 'gemini-1.5-flash', 'gemini-3.8-flash']
-    
-    for m_name in models_to_try:
-        try:
-            model = genai.GenerativeModel(m_name)
-            
-            full_prompt = f"{system_prompt}\n\n--- ЧАТ ТАРИХЫ ---\n"
-            for msg in chat_history:
-                full_prompt += f"{msg['role'].upper()}: {msg['content']}\n"
-            
-            full_prompt += f"\nПАЙДАЛАНУШЫ СҰРАҒЫ: {user_new_msg}\n"
-            full_prompt += "\nЖАУАП ЕРЕЖЕСІ: Нақты криминалистикалық сараптамалық жауап бер."
 
-            contents = [full_prompt]
-            if pil_imgs:
-                for img in pil_imgs:
-                    contents.append(compress_image(img))
-
-            response = model.generate_content(contents)
-            if response and response.text:
-                return response.text
-        except Exception:
-            time.sleep(1)
-            continue
-
-    return "⚠️ API қатесі орын алды."
-
-def analyze_media(pil_imgs):
-    prompt = (
-        "Сіз жоғары санатты цифрлық криминалист-сарапшысыз. Берілген материалға (фото немесе видео кадрларына) аса жоғары мұқияттылықпен сараптама жасаңыз:\n"
-        "1. МАТЕРИАЛДЫ ТАЛДАУ: Адам бейнесі (бет-әлпет, теріні тегістеу, шаш түсі, киім, дене) мен қоршаған ортаны (фон, жарық) жіті тексеріңіз.\n"
-        "2. ПАЙЫЗДЫҚ ШКӘЛАСЫН ДӘЛ ҚОЙУ:\n"
-        "   - Егер бұл таза шынайы камера түсірілімі болса, тек жеңіл камера эффектілері/жарық бар болса — ЖИ/өңдеу пайызын 0% - 5% аралығында қойыңыз.\n"
-        "   - Егер материалда шаш түсінің өзгеруі, бетті тегістеу (ретуш), сүзгілер немесе қосымша эффекттер бар болса — пайызды нақты 30% - 50% аралығында (мысалы, 40%) көрсетіңіз.\n"
-        "   - Егер толықтай ЖИ генерациясы немесе терең монтаж болса — 85% - 100% аралығында белгілеңіз.\n"
-        "3. ЖАУАПТЫ МІНДЕТТІ ТҮРДЕ МЫНА ФОРМАТТА БАСТАҢЫЗ:\n"
-        "SCORE: [тек сан, мысалы: 5 немесе 40 немесе 95]\n"
-        "VERDICT: [Қорытынды сараптамалық вердикт]\n"
-        "REASON: [Барлық бөлшектерді, шаш, бетті тегістеу, ретуш және эффекттерді терең криминалистикалық тұрғыдан талдаған толық дәлелді сипаттама]"
+def run_gemini(prompt_text, pil_imgs=None, file_part=None):
+  if not GEMINI_KEY:
+    return (
+        None,
+        "⚠️ Gemini API кілті (GEMINI_KEY) Streamlit Secrets бөлімінде"
+        " көрсетілмеген!",
     )
-    
-    sys_msg = "Сіз цифрлық криминалист-сарапшысыз."
-    res_text = call_gemini_chat(sys_msg, [], prompt, pil_imgs=pil_imgs)
-    
-    score = 0.0
-    verdict = "Шынайы камера материалы"
-    reason = res_text
 
-    if "SCORE:" in res_text:
-        try:
-            score_str = res_text.split("SCORE:")[1].split("\n")[0].strip()
-            score = float(''.join(c for c in score_str if c.isdigit() or c=='.'))
-        except: pass
-    if "VERDICT:" in res_text:
-        verdict = res_text.split("VERDICT:")[1].split("\n")[0].strip()
-    if "REASON:" in res_text:
-        reason = res_text.split("REASON:")[1].strip()
+  last_err = ""
+  for m_name in MODELS_LIST:
+    try:
+      model = genai.GenerativeModel(m_name)
+      contents = [prompt_text]
+      if pil_imgs:
+        for img in pil_imgs:
+          contents.append(compress_image(img))
+      if file_part is not None:
+        contents.append(file_part)
 
-    return score, verdict, reason
-
-st.markdown("""
-<div class="header-banner">
-    <h1 class="header-title">⚖️ CyberShield.kz</h1>
-    <p class="header-subtitle">Қазақстан Республикасы цифрлық сараптама порталы</p>
-</div>
-""", unsafe_allow_html=True)
-
-tab1, tab2, tab3, tab4 = st.tabs(["🖼️ Фото тексеру", "🎥 Видео сараптау", "📝 Мәтін тексеру", "💬 Сарапшы консультациясы"])
-
-with tab1:
-    st.markdown("### 🖼️ Фотосуретті тексеру")
-    uploaded_photo = st.file_uploader("Фотосуретті жүктеңіз", type=["jpg", "jpeg", "png", "webp", "heic", "bmp", "tiff"], key="photo_upload")
-    
-    if uploaded_photo:
-        try:
-            pil_img = Image.open(uploaded_photo)
-            col_img1, col_img2, col_img3 = st.columns([2, 1, 2])
-            with col_img2:
-                st.image(pil_img, caption="Жүктелген фотосурет", use_container_width=True)
-
-            if st.button("Тексеру", key="photo_btn"):
-                with st.spinner("Фото өте мұқият тексерілуде (бетті тегістеу, шаш және эффекттер қаралуда)..."):
-                    score, verdict, reason = analyze_media([pil_img])
-                    st.session_state["photo_data"] = {"pct": score, "verdict": verdict, "reason": reason, "img": pil_img}
-                    st.session_state["photo_chat_history"] = [{"role": "assistant", "content": f"⚖️ **Сараптама нәтижесі (ЖИ/Өңдеу көрсеткіші: {score}%):**\n\n{reason}"}]
-        except Exception as e:
-            st.error(f"Қате орын алды: {e}")
-
-    if "photo_data" in st.session_state:
-        p_data = st.session_state["photo_data"]
-        pct = p_data["pct"]
-        verdict = p_data["verdict"]
-
-        if pct >= 50.0:
-            st.markdown(f'<div class="verdict-ai">⚠️ САРАПТАМА ҚОРЫТЫНДЫСЫ — ЖИ / Монтаж көрсеткіші: {pct}%<br><b>Вердикт:</b> {verdict}</div>', unsafe_allow_html=True)
-        elif pct > 5.0:
-            st.markdown(f'<div class="verdict-effect">⚡ САРАПТАМА ҚОРЫТЫНДЫСЫ — Өңдеу / Эффекттер деңгейі: {pct}%<br><b>Вердикт:</b> {verdict}</div>', unsafe_allow_html=True)
-        else:
-            st.markdown(f'<div class="verdict-real">✅ САРАПТАМА ҚОРЫТЫНДЫСЫ — ЖИ көрсеткіші: {pct}%<br><b>Вердикт:</b> {verdict} (Шынайы камера түсірілімі)</div>', unsafe_allow_html=True)
-
-        st.markdown(f"""
-        <div class="report-card">
-            <h4 style="margin-top:0; color:#1e3a8a;">🔍 Криминалистикалық дәлелдер (Бетті тегістеу, шаш, киім және эффекттер):</h4>
-            <p style="font-size: 15px; line-height: 1.6; color: #334155;">{p_data['reason']}</p>
-        </div>
-        """, unsafe_allow_html=True)
-        
-        st.markdown("---")
-        st.markdown("### 💬 Сарапшымен диалог")
-
-        if "photo_chat_history" not in st.session_state:
-            st.session_state["photo_chat_history"] = []
-
-        for msg in st.session_state["photo_chat_history"]:
-            with st.chat_message(msg["role"]):
-                st.markdown(msg["content"])
-
-        if user_q := st.chat_input("Сұрағыңызды жазыңыз...", key="photo_chat_input"):
-            st.session_state["photo_chat_history"].append({"role": "user", "content": user_q})
-            with st.chat_message("user"):
-                st.markdown(user_q)
-            with st.chat_message("assistant"):
-                with st.spinner("Жауап дайындалуда..."):
-                    sys_p = "Сіз цифрлық сарапшысыз. Нақты жауап беріңіз."
-                    ans = call_gemini_chat(sys_p, st.session_state["photo_chat_history"][:-1], user_q, pil_imgs=[p_data["img"]])
-                    st.markdown(ans)
-                    st.session_state["photo_chat_history"].append({"role": "assistant", "content": ans})
-
-with tab2:
-    st.markdown("### 🎥 Видео сараптау")
-    uploaded_video = st.file_uploader("Видеоны жүктеңіз", type=["mp4", "mov", "avi", "mkv", "webm"], key="video_upload")
-    
-    if uploaded_video:
-        col_v1, col_v2, col_v3 = st.columns([1.5, 2, 1.5])
-        with col_v2:
-            st.video(uploaded_video, format="video/mp4", start_time=0)
-        
-        if st.button("Сараптау", key="video_btn"):
-            with st.spinner("Видео кадрлары аса мұқият сарапталуда..."):
-                frames = extract_frames_from_video(uploaded_video, max_frames=5)
-                if frames:
-                    score, verdict, reason = analyze_media(frames)
-                    st.session_state["video_data"] = {"pct": score, "verdict": verdict, "reason": reason, "imgs": frames}
-                    st.session_state["video_chat_history"] = [{"role": "assistant", "content": f"⚖️ **Видео сараптамасының нәтижесі (ЖИ/Өңдеу көрсеткіші: {score}%):**\n\n{reason}"}]
-                else:
-                    st.error("Видеодан деректерді оқып алу мүмкін болмады.")
-
-    if "video_data" in st.session_state:
-        v_data = st.session_state["video_data"]
-        pct = v_data["pct"]
-        verdict = v_data["verdict"]
-
-        if pct >= 50.0:
-            st.markdown(f'<div class="verdict-ai">⚠️ САРАПТАМА ҚОРЫТЫНДЫСЫ — ЖИ / Монтаж көрсеткіші: {pct}%<br><b>Вердикт:</b> {verdict}</div>', unsafe_allow_html=True)
-        elif pct > 5.0:
-            st.markdown(f'<div class="verdict-effect">⚡ САРАПТАМА ҚОРЫТЫНДЫСЫ — Өңдеу / Эффекттер деңгейі: {pct}%<br><b>Вердикт:</b> {verdict}</div>', unsafe_allow_html=True)
-        else:
-            st.markdown(f'<div class="verdict-real">✅ САРАПТАМА ҚОРЫТЫНДЫСЫ — ЖИ көрсеткіші: {pct}%<br><b>Вердикт:</b> {verdict} (Шынайы камера түсірілімі)</div>', unsafe_allow_html=True)
-
-        st.markdown(f"""
-        <div class="report-card">
-            <h4 style="margin-top:0; color:#1e3a8a;">🔍 Криминалистикалық дәлелдер (Бетті тегістеу, шаш, киім және эффекттер):</h4>
-            <p style="font-size: 15px; line-height: 1.6; color: #334155;">{v_data['reason']}</p>
-        </div>
-        """, unsafe_allow_html=True)
-        
-        st.markdown("---")
-        st.markdown("### 💬 Сарапшымен диалог")
-
-        if "video_chat_history" not in st.session_state:
-            st.session_state["video_chat_history"] = []
-
-        for msg in st.session_state["video_chat_history"]:
-            with st.chat_message(msg["role"]):
-                st.markdown(msg["content"])
-
-        if user_q_v := st.chat_input("Сұрағыңызды жазыңыз...", key="video_chat_input"):
-            st.session_state["video_chat_history"].append({"role": "user", "content": user_q_v})
-            with st.chat_message("user"):
-                st.markdown(user_q_v)
-            with st.chat_message("assistant"):
-                with st.spinner("Жауап дайындалуда..."):
-                    sys_p = "Сіз цифрлық сарапшысыз. Нақты жауап беріңіз."
-                    ans_v = call_gemini_chat(sys_p, st.session_state["video_chat_history"][:-1], user_q_v, pil_imgs=v_data.get("imgs"))
-                    st.markdown(ans_v)
-                    st.session_state["video_chat_history"].append({"role": "assistant", "content": ans_v})
-
-with tab3:
-    st.markdown("### 📝 Мәтін тексеру")
-    text_input = st.text_area("Тексеретін мәтінді енгізіңіз:", height=150, key="text_input_area")
-    if st.button("Тексеру", key="text_btn"):
-        if text_input.strip():
-            with st.spinner("Талдануда..."):
-                ans_t = call_gemini_chat("Сіз сарапшы-редакторсыз.", [], f"Мәтінді талдап бер: {text_input}")
-                st.markdown(f"""
-                <div class="report-card">
-                    <h4 style="margin-top:0; color:#1e3a8a;">📝 Мәтінді талдау нәтижесі:</h4>
-                    <p style="font-size: 15px; line-height: 1.6; color: #334155;">{ans_t}</p>
-                </div>
-                """, unsafe_allow_html=True)
-
-with tab4:
-    st.markdown("### 💬 Сарапшы консультациясы")
-    if "gen_chat_history" not in st.session_state:
-        st.session_state["gen_chat_history"] = [{"role": "assistant", "content": "Сәлеметсіз бе! Мен цифрлық сараптама саласындағы маманмын. Сұрақтарыңызды қоя аласыз."}]
-
-    for msg in st.session_state["gen_chat_history"]:
-        with st.chat_message(msg["role"]):
-            st.markdown(msg["content"])
-
-    if user_q_gen := st.chat_input("Сұрағыңызды жазыңыз...", key="gen_chat_input"):
-        st.session_state["gen_chat_history"].append({"role": "user", "content": user_q_gen})
-        with st.chat_message("user"):
-            st.markdown(user_q_gen)
-        with st.chat_message("assistant"):
-            with st.spinner("Жауап дайындалуда..."):
-                ans_gen = call_gemini_chat("Сіз цифрлық сарапшысыз.", st.session_state["gen_chat_history"][:-1], user_q_gen)
-                st.markdown(ans_gen)
-                st.session_state["gen_chat_history"].append({"role": "assistant", "content": ans_gen})
+      resp = model.generate_content(contents)
+      if resp and resp.
