@@ -295,7 +295,11 @@ GEMINI_KEY = st.secrets.get("GEMINI_KEY", "")
 if GEMINI_KEY:
   genai.configure(api_key=GEMINI_KEY)
 
-MODELS_LIST = ["gemini-2.5-flash"]
+MODELS_LIST = [
+    "gemini-3.8-flash",
+    "gemini-2.5-flash",
+    "gemini-2.0-flash",
+]
 
 FORENSIC_RULES = """
 Сіз заңдық және криминалистикалық сараптама жүргізетін әмбебап цифрлық сарапшысыз.
