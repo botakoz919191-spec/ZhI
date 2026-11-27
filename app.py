@@ -6,6 +6,7 @@ import cv2
 from PIL import Image
 import google.generativeai as genai
 import streamlit as st
+import streamlit.components.v1 as components
 
 st.set_page_config(
     page_title="CyberQalqan — Цифрлық сараптама порталы",
@@ -317,56 +318,75 @@ st.markdown(
     }
 
     [data-testid="stImage"] img {
-        max-height: 220px !important;
+        max-height: 210px !important;
         width: auto !important;
         object-fit: contain !important;
         border-radius: 10px !important;
         border: 1.5px solid #64748b !important;
     }
     [data-testid="stVideo"] video {
-        max-height: 230px !important;
+        max-height: 165px !important;
+        max-width: 290px !important;
         width: auto !important;
-        max-width: 100% !important;
+        object-fit: contain !important;
         border-radius: 10px !important;
         border: 1.5px solid #64748b !important;
     }
 </style>
 <a class="corner-share-mark" href="#top" title="Бөлісу / Басына өту">↗</a>
+""",
+    unsafe_allow_html=True,
+)
+
+components.html(
+    """
 <script>
 (function() {
-    const replaceUploaderLabels = () => {
-        const uploaders = document.querySelectorAll('[data-testid="stFileUploader"]');
+    const parentDoc = window.parent ? window.parent.document : document;
+
+    const translateUploader = () => {
+        const uploaders = parentDoc.querySelectorAll('[data-testid="stFileUploader"]');
         uploaders.forEach((uploader) => {
             uploader.querySelectorAll('button').forEach((btn) => {
-                if (btn.textContent && btn.textContent.trim().toLowerCase() === 'upload') {
-                    const textNodes = [];
-                    const walk = (node) => {
-                        if (node.nodeType === Node.TEXT_NODE && node.textContent.trim().toLowerCase() === 'upload') {
-                            textNodes.push(node);
-                        } else {
-                            node.childNodes.forEach(walk);
-                        }
-                    };
-                    walk(btn);
-                    textNodes.forEach((n) => {
-                        n.textContent = n.textContent.replace(/upload/i, 'Жүктеу');
-                    });
+                if (btn.dataset.kzTranslated === '1') return;
+                const txt = (btn.innerText || btn.textContent || '').trim();
+                if (/^upload$/i.test(txt)) {
+                    const span = btn.querySelector('span') || btn;
+                    span.textContent = 'Жүктеу';
+                    btn.setAttribute('aria-label', 'Жүктеу');
+                    btn.dataset.kzTranslated = '1';
                 }
             });
-            uploader.querySelectorAll('small, span').forEach((el) => {
-                if (el.textContent && /200mb per file/i.test(el.textContent)) {
-                    el.textContent = el.textContent.replace(/200mb per file/i, 'Файл көлемі 200 МБ-қа дейін');
+
+            const walker = parentDoc.createTreeWalker(uploader, NodeFilter.SHOW_TEXT, null);
+            let node;
+            while ((node = walker.nextNode())) {
+                const raw = node.nodeValue;
+                if (!raw) continue;
+                let updated = raw;
+                if (/^upload$/i.test(raw.trim())) {
+                    updated = raw.replace(/upload/i, 'Жүктеу');
                 }
-            });
+                if (/200mb per file/i.test(updated)) {
+                    updated = updated.replace(/200mb per file/gi, 'Файл көлемі 200 МБ-қа дейін');
+                }
+                if (updated !== raw) {
+                    node.nodeValue = updated;
+                }
+            }
         });
     };
-    replaceUploaderLabels();
-    const observer = new MutationObserver(replaceUploaderLabels);
-    observer.observe(document.body, { childList: true, subtree: true });
+
+    translateUploader();
+    const intervalId = setInterval(translateUploader, 250);
+    setTimeout(() => clearInterval(intervalId), 15000);
+
+    const observer = new MutationObserver(translateUploader);
+    observer.observe(parentDoc.body || document.body, { childList: true, subtree: true, characterData: true });
 })();
 </script>
 """,
-    unsafe_allow_html=True,
+    height=0,
 )
 
 st.markdown('<div id="top"></div>', unsafe_allow_html=True)
@@ -822,7 +842,7 @@ with tab1:
 
   if uploaded_photo:
     pil_img = Image.open(uploaded_photo)
-    st.image(pil_img, caption="Жүктелген фотосурет", width=240)
+    st.image(pil_img, caption="Жүктелген фотосурет", width=230)
     if st.button("Фотоны сараптау", key="photo_btn"):
       pct, verdict, reason = run_with_progress(
           lambda: analyze_visual_media([pil_img], media_type="фотосурет")
